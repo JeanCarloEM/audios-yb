@@ -1,0 +1,1 @@
+function Get-WindowsElevationFacts { return @{is_elevated=$true} }
