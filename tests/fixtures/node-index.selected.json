@@ -1,0 +1,4 @@
+[
+  {"version":"v27.0.0-alpha.0.1.0","lts":false,"files":["win-arm64-exe","win-x64-exe"]},
+  {"version":"v26.13.1","lts":"Lithium","files":["win-arm64-exe","win-x64-exe"]}
+]
