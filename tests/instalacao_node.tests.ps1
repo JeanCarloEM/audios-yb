@@ -112,6 +112,39 @@ foreach($bad in @(@{Architecture='x64'},@{Invoker=$null},@{Root=(Join-Path $work
  $h=New-Handler;$script:Calls=@();$argsMap=@{Root=$root;Architecture='X64';Handler=$h;Invoker=$invoker};foreach($k in $bad.Keys){$argsMap[$k]=$bad[$k]}
  try{MustFail {Install-NodeDependency @argsMap} 'Precondicao invalida';Assert ($h.Seen.Count -eq 0 -and $script:Calls.Count -eq 0) 'Precondicao antes de rede';Empty-Case $root}finally{$h.Dispose()}
 }
+# Descritor pre-obtido: busca somente binario e usa snapshot independente.
+$providedRoot=New-Case 'provided_descriptor';$h=New-Handler;$script:Calls=@()
+try{
+ $pre=Get-NodeReleaseDescriptor -Architecture X64 -Handler $h
+ Assert ($h.Seen.Count -eq 2) 'Descritor adquirido antes da instalacao'
+ $validDescriptor=$pre.Clone();$validDescriptor.release_plan=$pre.release_plan.Clone()
+ $mutatingInvoker={
+  param($exe,$argv,$seconds)
+  $pre.manifest='invalid';$pre.release_plan.release_tag='v22.23.1';$pre.metadata_url='https://example.com'
+  & $invoker $exe $argv $seconds
+ }.GetNewClosure()
+ $providedResult=Install-NodeDependency -Root $providedRoot -Architecture X64 -Handler $h -Invoker $mutatingInvoker -Descriptor $pre
+ Assert ($h.Seen.Count -eq 3 -and $h.Seen[2] -ceq 'https://nodejs.org/dist/v22.23.0/win-x64/node.exe') 'Descritor fornecido evita nova aquisicao'
+ Assert ($providedResult.version -ceq 'v22.23.0' -and $providedResult.metadata_url -ceq 'https://nodejs.org/dist/index.json' -and $providedResult.metadata_sha256 -ceq $validDescriptor.metadata_sha256 -and $providedResult.publication.release_plan.release_tag -ceq 'v22.23.0' -and [IO.File]::ReadAllText((Join-Path $providedRoot 'node.exe')) -ceq 'abc') 'Snapshot preserva plano/recibo/publicacao'
+ Assert ($script:Calls.Count -eq 1 -and $script:Calls[0].blocked -and $script:Calls[0].hash -ceq $hash) 'Invoker depois do hash/lock com descritor fornecido'
+ Assert ($pre.manifest -ceq 'invalid' -and $pre.release_plan.release_tag -ceq 'v22.23.1') 'Mutacao externa realmente exercida'
+}finally{$h.Dispose()}
+$caseIndex=0
+foreach($invalidDescriptor in @($null,@{},$validDescriptor)){
+ $root=New-Case ('provided_bad_'+$caseIndex);$h=New-Handler;$script:Calls=@()
+ $badArch=if($caseIndex -eq 2){'X86'}else{'X64'}
+ try{
+  MustFail {Install-NodeDependency -Root $root -Architecture $badArch -Handler $h -Invoker $invoker -Descriptor $invalidDescriptor} 'Descritor fornecido invalido deve falhar'
+  Assert ($h.Seen.Count -eq 0 -and $script:Calls.Count -eq 0) 'Descritor invalido antes de rede/invoker'
+  Empty-Case $root
+ }finally{$h.Dispose()}
+ $caseIndex++
+}
+$h=New-Handler;$script:Calls=@()
+try{
+ MustFail {Install-NodeDependency -Root $providedRoot -Architecture X64 -Handler $h -Invoker $invoker -Descriptor $validDescriptor} 'Destino preexistente tambem preservado com descritor'
+ Assert ($h.Seen.Count -eq 0 -and $script:Calls.Count -eq 0 -and [IO.File]::ReadAllText((Join-Path $providedRoot 'node.exe')) -ceq 'abc') 'Sem sobrescrita/rede com descritor preexistente'
+}finally{$h.Dispose()}
 # Colisao da factory antes de qualquer pedido; apenas entropia da funcao atual e substituida.
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'candidato_node.ps1'),[ref]$t,[ref]$e)
 $f=@($a.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Invoke-NodeCandidateFile'},$false))
