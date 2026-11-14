@@ -62,5 +62,14 @@ Reject {Copy-ValidatedNodeReleaseDescriptor -Descriptor $badHashDesc -Architectu
 $rejectControl=$false;try{Reject {}}catch{$rejectControl=$true};Assert $rejectControl
 
 
+# Recompute text hash so these failures exercise the canonical manifest parser.
+foreach($invalidManifest in @('invalid',($baseDesc.manifest+"`n"+$baseDesc.manifest))){
+ $badManifestCase=$baseDesc.Clone()
+ $badManifestCase.release_plan=$baseDesc.release_plan.Clone()
+ $badManifestCase.manifest=$invalidManifest
+ $hashAlgorithm=[Security.Cryptography.SHA256]::Create()
+ try{$badManifestCase.manifest_sha256=[BitConverter]::ToString($hashAlgorithm.ComputeHash([Text.UTF8Encoding]::new($false,$true).GetBytes($invalidManifest))).Replace('-','').ToLowerInvariant()}finally{$hashAlgorithm.Dispose()}
+ Reject {Copy-ValidatedNodeReleaseDescriptor -Descriptor $badManifestCase -Architecture $badManifestCase.release_plan.architecture}
+}
 'NODE_DESCRIPTOR_VALIDATION_PARTIAL_PASS checks='+$script:checks+'; three architectures, ordinal keys, URL/hash rejection, snapshot; full suite pending'
 
