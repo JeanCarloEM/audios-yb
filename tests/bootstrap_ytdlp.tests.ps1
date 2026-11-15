@@ -12,7 +12,21 @@ function Install-YtdlpDependency([string]$Root){
  return @{version='fixture';publication=@{status='published'}}
 }
 '@
-[IO.File]::WriteAllText((Join-Path $moduleRoot 'instalacao_ytdlp.ps1'),$fake)
+$fixtureInstaller=Join-Path $moduleRoot 'src/ferramentas/ytdlp/instalacao_ytdlp.ps1'
+[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($fixtureInstaller))
+[IO.File]::WriteAllText($fixtureInstaller,$fake)
+# Isola Node; os contratos reais de Node sao verificados na suite propria.
+$global:YtdlpNodeProbe=[Collections.Generic.List[hashtable]]::new()
+$nodeFixture=Join-Path $moduleRoot 'src/ferramentas/node/runtime_node.ps1'
+[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($nodeFixture))
+$nodeFake=[string]::Join([Environment]::NewLine,@(
+ 'function Resolve-NodeRuntime {',
+ ' param([string]$Root,[string]$CacheRoot)',
+ ' $global:YtdlpNodeProbe.Add(@{root=$Root;cache=$CacheRoot})',
+ ' return @{target_path=(Join-Path $Root ''node.exe'');fixture=$true}',
+ '}'
+))
+[IO.File]::WriteAllText($nodeFixture,$nodeFake)
 . (Join-Path $moduleRoot 'ferramentas_portateis.ps1')
 $script:Checks=0
 function Assert($Ok,[string]$Why){if(-not $Ok){throw $Why};$script:Checks++}
@@ -47,5 +61,7 @@ $st=@($tries[0].Body.Statements|Where-Object {$_ -is [Management.Automation.Lang
 if($st.Count -ne 1){throw 'Atribuicao tools ambigua'}
 $script:Root=New-Case 'main-startup'
 . ([scriptblock]::Create($st[0].Extent.Text))
+Assert ($global:YtdlpNodeProbe.Count -eq 1 -and $global:YtdlpNodeProbe[0].root -ceq $script:Root -and $global:YtdlpNodeProbe[0].cache -ceq $script:Root) 'Startup encaminha raiz e cache ao runtime Node uma vez'
+Assert ($tools.Node -ceq (Join-Path $script:Root 'node.exe') -and $tools.NodeRuntime.fixture -eq $true) 'Resolver preserva recibo Node simulado'
 Assert ($global:YtdlpBootstrapProbe.Calls.Count -eq 1 -and $tools.Exe -ceq (Join-Path $script:Root 'yt-dlp.exe')) 'Principal deve habilitar bootstrap no resolver'
 'YTDLP_BOOTSTRAP_STARTUP_PASS checks'+$script:Checks+'; instalador simulado/IO real/atribuicao startup real, sem rede/execucao; '+$work

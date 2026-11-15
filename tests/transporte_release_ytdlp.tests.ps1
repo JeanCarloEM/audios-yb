@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'transporte_release_ytdlp.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ytdlp/transporte_release_ytdlp.ps1')
 # Transporte injetado somente nos testes; nenhum acesso de rede.
 Add-Type -TypeDefinition @'
 using System;

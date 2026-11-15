@@ -87,7 +87,7 @@ if ($Metatags) {
 # Fluxo interativo na mesma execucao.
 . (Join-Path $script:Root 'execucao_unica.ps1')
 . (Join-Path $script:Root 'evidencias_fonte.ps1')
-. (Join-Path $script:Root 'autenticacao_ytdlp.ps1')
+. (Join-Path $script:Root 'src/aquisicao/autenticacao_ytdlp.ps1')
 . (Join-Path $script:Root 'ferramentas_portateis.ps1')
 . (Join-Path $script:Root 'publicacao_pendente.ps1')
 . (Join-Path $script:Root 'referencia_publicacao.ps1')

@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'candidato_ytdlp.ps1')
+. (Join-Path $repo 'src/ferramentas/ytdlp/candidato_ytdlp.ps1')
 $work=Join-Path $PSScriptRoot ('.runtime-ytdlp-candidate-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $script:Checks=0;$script:ActionCalled=$false;$script:CandidatePath=''
@@ -29,7 +29,7 @@ Assert (-not $script:ActionCalled -and -not [IO.Directory]::Exists((Join-Path $w
 MustFail {Invoke-YtdlpCandidateFile -Root ' ' -Action {}} 'Root branco invalido'
 MustFail {Invoke-YtdlpCandidateFile -Root $work -Action $null} 'Action obrigatoria sem prompt'
 # Injeta somente a entropia; CreateNew e cleanup reais preservam outro escritor.
-$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'candidato_ytdlp.ps1'),[ref]$t,[ref]$e)
+$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'src/ferramentas/ytdlp/candidato_ytdlp.ps1'),[ref]$t,[ref]$e)
 $f=@($a.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Invoke-YtdlpCandidateFile'},$false))
 $entropy="[guid]::NewGuid().ToString('N')"
 if($e.Count -or $f.Count -ne 1 -or ([regex]::Matches($f[0].Extent.Text,[regex]::Escape($entropy))).Count -ne 1){throw 'Entropia nao unica'}

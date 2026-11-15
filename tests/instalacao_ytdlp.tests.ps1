@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'instalacao_ytdlp.ps1')
+. (Join-Path $repo 'src/ferramentas/ytdlp/instalacao_ytdlp.ps1')
 $script:Root=$repo
 $main=Join-Path $repo 'baixar_audios_ytdlp.ps1'
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($main,[ref]$t,[ref]$e)
@@ -12,7 +12,7 @@ try{$invokerHash=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8
 if($invokerHash -cne 'D920FC22148930960DA1553742C1216F77F2E7AC381AF3AC847DD6D1DC94EDD4'){throw 'Fonte canonica do invoker mudou'}
 . ([scriptblock]::Create($f[0].Extent.Text.Replace('function Invoke-Ytdlp(','function Invoke-RealYtdlp(')))
 $fixture=Join-Path $PSScriptRoot 'transporte_release_ytdlp.tests.ps1'
-if((Get-FileHash -LiteralPath $fixture).Hash -cne 'EBC2EAD9B426D3E1813F14FEAF29DF2FA5064FB19EDAA1908D2145E100D87C03'){throw 'Fixture HTTP mudou'}
+if((Get-FileHash -LiteralPath $fixture).Hash -cne 'FFEEB8EEF183D01731FE63C45ED9E624C7864980508EDECB8BF52311C1FC1399'){throw 'Fixture HTTP mudou'}
 $a=[Management.Automation.Language.Parser]::ParseFile($fixture,[ref]$t,[ref]$e)
 $c=@($a.FindAll({param($n)$n -is [Management.Automation.Language.StringConstantExpressionAst] -and $n.Value.StartsWith('using System;')},$true))
 if($e.Count -or $c.Count -ne 1){throw 'Fixture HTTP ambigua'}
@@ -73,7 +73,7 @@ $root=New-Case 'timeout';$h=New-Handler;$script:FakeTimeout=$true;$script:Calls=
 try{MustFail {Install-YtdlpDependency -Root $root -Architecture X64 -Handler $h} 'Timeout deve bloquear mesmo code0/outcorreto'}finally{$script:FakeTimeout=$false}
 Assert ($script:Calls.Count -eq 1) 'Timeout nao exercitado';Empty-Case $root
 # Colisao de entropia: prova permissao/escrita e propriedade ANTES de qualquer pedido.
-$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'candidato_ytdlp.ps1'),[ref]$t,[ref]$e)
+$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'src/ferramentas/ytdlp/candidato_ytdlp.ps1'),[ref]$t,[ref]$e)
 $f=@($a.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Invoke-YtdlpCandidateFile'},$false))
 $entropy="[guid]::NewGuid().ToString('N')"
 if($e.Count -or $f.Count -ne 1 -or ([regex]::Matches($f[0].Extent.Text,[regex]::Escape($entropy))).Count -ne 1){throw 'Probe de entropia ambiguo'}

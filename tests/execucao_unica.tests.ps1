@@ -79,7 +79,7 @@ if($e.Count){throw ($e|Out-String)}
 foreach($mode in $Modes){
  $case=Join-Path $work $mode
  [void][IO.Directory]::CreateDirectory($case)
- foreach($name in @('execucao_unica.ps1','evidencias_fonte.ps1','autenticacao_ytdlp.ps1','ambiente_portatil.ps1','ferramentas_portateis.ps1','publicacao_pendente.ps1','referencia_publicacao.ps1')){[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName((Join-Path $case $name)));if([IO.File]::Exists((Join-Path $case $name))){if((Get-FileHash -LiteralPath (Join-Path $case $name)).Hash -cne (Get-FileHash -LiteralPath (Join-Path $repo $name)).Hash){throw "Auxiliar da fixture divergiu"}}else{[IO.File]::Copy((Join-Path $repo $name),(Join-Path $case $name),$false)}}
+ foreach($name in @('execucao_unica.ps1','evidencias_fonte.ps1','src/aquisicao/autenticacao_ytdlp.ps1','ambiente_portatil.ps1','ferramentas_portateis.ps1','publicacao_pendente.ps1','referencia_publicacao.ps1')){[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName((Join-Path $case $name)));if([IO.File]::Exists((Join-Path $case $name))){if((Get-FileHash -LiteralPath (Join-Path $case $name)).Hash -cne (Get-FileHash -LiteralPath (Join-Path $repo $name)).Hash){throw "Auxiliar da fixture divergiu"}}else{[IO.File]::Copy((Join-Path $repo $name),(Join-Path $case $name),$false)}}
  # As fixtures executam a distribuicao atual completa, preservando a hierarquia src.
  $currentFixtureModules=@(Get-ChildItem -LiteralPath $repo -File -Filter '*.ps1'|Where-Object Name -cne 'baixar_audios_ytdlp.ps1')+@(Get-ChildItem -LiteralPath (Join-Path $repo 'src') -File -Recurse -Filter '*.ps1')
  foreach($currentFixtureModule in $currentFixtureModules){

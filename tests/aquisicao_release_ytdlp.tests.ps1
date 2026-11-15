@@ -1,10 +1,10 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'aquisicao_release_ytdlp.ps1')
+. (Join-Path $repo 'src/ferramentas/ytdlp/aquisicao_release_ytdlp.ps1')
 # Reutiliza somente classes de transporte simuladas, sem repetir seus 76 testes.
 $fixture=Join-Path $PSScriptRoot 'transporte_release_ytdlp.tests.ps1'
-if((Get-FileHash -LiteralPath $fixture).Hash -cne 'EBC2EAD9B426D3E1813F14FEAF29DF2FA5064FB19EDAA1908D2145E100D87C03'){throw 'Fixture HTTP mudou'}
+if((Get-FileHash -LiteralPath $fixture).Hash -cne 'FFEEB8EEF183D01731FE63C45ED9E624C7864980508EDECB8BF52311C1FC1399'){throw 'Fixture HTTP mudou'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($fixture,[ref]$t,[ref]$e)
 $c=@($a.FindAll({param($n)$n -is [Management.Automation.Language.StringConstantExpressionAst] -and $n.Value.StartsWith('using System;')},$true))
 if($e.Count -or $c.Count -ne 1){throw 'Fixture HTTP ambigua'}

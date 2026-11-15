@@ -35,7 +35,7 @@ function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$Bo
     $bootstrap=$null
     if($BootstrapYtdlp -and $IsWindows -and $inventory.tools.Exe -ceq ''){
         $moduleRoot=Split-Path -Parent $MyInvocation.MyCommand.ScriptBlock.File
-        . (Join-Path $moduleRoot 'instalacao_ytdlp.ps1')
+        . (Join-Path $moduleRoot 'src/ferramentas/ytdlp/instalacao_ytdlp.ps1')
         $bootstrap=Install-YtdlpDependency -Root $Root
         $inventory=Get-ScriptToolInventory -Root $Root
     }

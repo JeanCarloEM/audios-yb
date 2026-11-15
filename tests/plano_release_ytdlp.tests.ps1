@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'plano_release_ytdlp.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ytdlp/plano_release_ytdlp.ps1')
 $script:Checks=0
 function Assert($Ok,[string]$Why){if(-not $Ok){throw $Why};$script:Checks++}
 function MustFail($Tag,$Manifest,$Architecture,[string]$Why){

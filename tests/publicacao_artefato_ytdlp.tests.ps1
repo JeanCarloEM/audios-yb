@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'publicacao_artefato_ytdlp.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ytdlp/publicacao_artefato_ytdlp.ps1')
 $work=Join-Path $PSScriptRoot ('.runtime-ytdlp-artifact-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $source=Join-Path $work 'candidate.bin'
@@ -49,7 +49,7 @@ Assert (@(Get-ChildItem -LiteralPath $root -Force).Count -eq 0) 'Plano invalido 
 MustFail {Publish (Join-Path $work 'ausente')} 'Nao criar Root implicitamente'
 Assert (-not [IO.Directory]::Exists((Join-Path $work 'ausente'))) 'Criou Root sem contrato'
 # Injeta somente entropia do nome; toda abertura/copia/limpeza continua com IO real.
-$t=$null;$e=$null;$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path (Split-Path -Parent $PSScriptRoot) 'publicacao_artefato_ytdlp.ps1'),[ref]$t,[ref]$e)
+$t=$null;$e=$null;$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ytdlp/publicacao_artefato_ytdlp.ps1'),[ref]$t,[ref]$e)
 $fn=@($ast.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Publish-YtdlpReleaseArtifact'},$false))
 if($e.Count -or $fn.Count -ne 1){throw 'Probe de colisao ambiguo'}
 $entropy="[guid]::NewGuid().ToString('N')"

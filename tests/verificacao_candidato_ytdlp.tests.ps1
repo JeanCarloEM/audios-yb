@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'verificacao_candidato_ytdlp.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ytdlp/verificacao_candidato_ytdlp.ps1')
 $work=Join-Path $PSScriptRoot ('.runtime-ytdlp-check-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $file=Join-Path $work 'candidate[1].exe';[IO.File]::WriteAllBytes($file,[Text.Encoding]::ASCII.GetBytes('abc'))
