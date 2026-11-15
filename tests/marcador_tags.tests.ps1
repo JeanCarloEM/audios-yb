@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$FixtureRoot)
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'editorial_audio.ps1')
+. (Join-Path $repo 'src/audio/editorial/editorial_audio.ps1')
 $files=@((Join-Path $FixtureRoot 'fonte.mp3'),(Join-Path $FixtureRoot 'marcado.mp3'))
 $expected=@('ED90F05F84430C3C85A9E08BF6748BF42776001509F1827C288C9C18F81DC733','5C1CF6458DED20094404B77B73E857DBE2B916F94590D1A982FBBBB6A7EFE52A')
 for($i=0;$i -lt 2;$i++){if((Get-FileHash -LiteralPath $files[$i]).Hash -cne $expected[$i]){throw 'Fixture independente divergente'}}

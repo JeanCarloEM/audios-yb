@@ -1,7 +1,7 @@
 #requires -Version 7
 param([string]$HelperPath='')
 $ErrorActionPreference='Stop'
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path (Split-Path -Parent $PSScriptRoot) 'leitura_campo_editorial.ps1'}
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path (Split-Path -Parent $PSScriptRoot) 'src/audio/editorial/leitura_campo_editorial.ps1'}
 . $HelperPath
 $data=[pscustomobject]@{Musica=' iTunes ';Artista='Nome';Ordem='007';Empty='';Null=$null;White=' ';Integer=1;Boolean=$false;Array=@('A','B');One=@('A');Zero=@();Nul=('A'+[char]0+'B');' spaced '='literal'}
 $cases=@(

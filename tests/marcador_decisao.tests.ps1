@@ -5,7 +5,7 @@ $script:root = $PSScriptRoot
 $script:parent = Split-Path -Path $script:root -Parent
 $script:initialCulture = [Globalization.CultureInfo]::CurrentCulture.Name
 $script:initialUICulture = [Globalization.CultureInfo]::CurrentUICulture.Name
-. (Join-Path -Path $script:parent -ChildPath 'editorial_audio.ps1')
+. (Join-Path -Path $script:parent -ChildPath 'src/audio/editorial/editorial_audio.ps1')
 
 $script:passCount = 0
 function Assert-Eq {

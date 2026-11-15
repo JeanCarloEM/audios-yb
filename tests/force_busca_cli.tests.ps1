@@ -5,7 +5,7 @@ $ErrorActionPreference='Stop'
 $fixtureScriptsRoot=$PSScriptRoot
 $repo=Split-Path -Parent $PSScriptRoot
 $baseline=Join-Path $PSScriptRoot 'cache_selecao_busca_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $baseline).Hash -cne '4F06FDC55FD85A0ED368187B5A06F5A92ED3F747AD3689320B7D3376324ABB43'){throw 'Setup baseline alterado'}
+if((Get-FileHash -LiteralPath $baseline).Hash -cne '975E7EB1E070FFCBFB1ADE304DA7A4956F850916176C38D6135ECFC492BF8EE8'){throw 'Setup baseline alterado'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($baseline,[ref]$t,[ref]$e)
 $stop=@($a.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq 'cliLog'})
 if($e.Count -or $stop.Count -ne 1){throw 'Checkpoint setup ambiguo'}
@@ -28,7 +28,7 @@ $config.unique=$false
 $forcedDir=Join-Path $case 'src/selecao'
 [void][IO.Directory]::CreateDirectory($forcedDir)
 foreach($moduleName in @('selecao_forcada.ps1','prova_forcada.ps1')){
- [IO.File]::Copy((Join-Path $repo ('src/selecao/'+$moduleName)),(Join-Path $forcedDir $moduleName),$false)
+ if([IO.File]::Exists((Join-Path $forcedDir $moduleName))){if((Get-FileHash -LiteralPath (Join-Path $forcedDir $moduleName)).Hash -cne (Get-FileHash -LiteralPath (Join-Path $repo ('src/selecao/'+$moduleName))).Hash){throw "Auxiliar Force divergiu"}}else{[IO.File]::Copy((Join-Path $repo ('src/selecao/'+$moduleName)),(Join-Path $forcedDir $moduleName),$false)}
 }
 [IO.File]::WriteAllText((Join-Path $case 'cenario.json'),($config|ConvertTo-Json -Depth 8))
 $log=Join-Path $case 'search-cli.log'

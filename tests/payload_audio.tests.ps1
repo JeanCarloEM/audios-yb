@@ -4,7 +4,7 @@ param([Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$FixtureRoot)
 $ErrorActionPreference = 'Stop'
 
 $script:PayloadTestRoot = $PSScriptRoot
-. (Join-Path $script:PayloadTestRoot '../editorial_audio.ps1')
+. (Join-Path $script:PayloadTestRoot '../src/audio/editorial/editorial_audio.ps1')
 
 function Test-AudioPayload {
     [CmdletBinding()]

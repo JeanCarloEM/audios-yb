@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $repo=Split-Path -Parent $PSScriptRoot
 $producer=Join-Path $repo 'tests/publicacao_produtor_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $producer -Algorithm SHA256).Hash -cne '59502B942A39451CF7DBD90785D1F809A86618142CB261D89102DAEF6D903F24'){throw 'Template produtor mudou'}
+if((Get-FileHash -LiteralPath $producer -Algorithm SHA256).Hash -cne 'C0A70D25DEB71357974A809584FB8CD5D415480D2DEC7649549A870AFFDE9288'){throw 'Template produtor mudou'}
 function Quote-NamingLiteral([string]$Text){return "'"+$Text.Replace("'","''")+"'"}
 function Replace-NamingLiteral([string]$Text,[string]$Before,[string]$After){
  if(([regex]::Matches($Text,[regex]::Escape($Before))).Count -ne 1){throw ('Ancora de nomeacao ausente/ambigua: '+$Before)}
@@ -24,7 +24,7 @@ $cloneText=Replace-NamingLiteral $cloneText '$work=Join-Path $PSScriptRoot (''.r
 $flag='$publicationFaultRequested=($env:AUDIOS_YB_PUBLICATION_TEST_MODE -eq ''fault'')'
 $definitions='$namingCase=ConvertFrom-Json -AsHashtable -InputObject '+(Quote-NamingLiteral ($namingCase|ConvertTo-Json -Compress -Depth 6))+[Environment]::NewLine+'$namingArgs=$namingCase.Args'
 $oldCopy='''referencia_publicacao.ps1''))'
-$newCopy='''referencia_publicacao.ps1'',''nomeacao_editorial.ps1'',''mapeamento_nomeacao.ps1''))'
+$newCopy='''referencia_publicacao.ps1'',''src/audio/nomeacao/nomeacao_editorial.ps1'',''src/audio/nomeacao/mapeamento_nomeacao.ps1''))'
 $oldCall='  else{ & $scriptPath -NaoInterativo:($mode -eq ''nao_interativo'') -Interativo:($mode -ne ''nao_interativo'') }'
 $newCall='  else{ & $scriptPath -NaoInterativo:($mode -eq ''nao_interativo'') -Interativo:($mode -ne ''nao_interativo'') @namingArgs }'
 $injections=@(

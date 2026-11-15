@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 if([string]::IsNullOrWhiteSpace($PositiveResultPath) -or -not [IO.Path]::IsPathFullyQualified($PositiveResultPath)){throw [ArgumentException]::new('PositiveResultPath absoluto obrigatorio')}
 $positiveTest=Join-Path $PSScriptRoot 'validacao_candidato_metatags_mp3.tests.ps1'
-if((Get-FileHash -LiteralPath $positiveTest).Hash -cne 'FBFC5E7F4BCF0DAF6640A9A6D21F3D1771515AA340EC6859A5B87FF86C1427C3'){throw 'Bootstrap diverge'}
+if((Get-FileHash -LiteralPath $positiveTest).Hash -cne '63E13F3EDEAF1C55F4D48E1BAE066DE446CE872F0DE86C95AB8EAC3E7A77AB55'){throw 'Bootstrap diverge'}
 $positiveSource=[IO.File]::ReadAllText($positiveTest)
 $cut=$positiveSource.IndexOf('# Fixture positiva192k;',[StringComparison]::Ordinal)
 if($cut -lt 0){throw 'Bootstrap nao localizado'}

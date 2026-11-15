@@ -3,7 +3,7 @@ param([string]$HelperPath='')
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $root=Split-Path -Parent $PSScriptRoot
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'argumentos_metatags_mp3.ps1'}
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'src/audio/editorial/argumentos_metatags_mp3.ps1'}
 $t=$null;$e=$null
 $null=[Management.Automation.Language.Parser]::ParseFile($HelperPath,[ref]$t,[ref]$e)
 if($e.Count){throw 'Sintaxe invalida'}

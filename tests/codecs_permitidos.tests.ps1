@@ -2,7 +2,7 @@
 Set-StrictMode -Version Latest
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$sut = (Join-Path $here '..\codecs_permitidos.ps1' -Resolve)
+$sut = (Join-Path $here '..\src/audio/validacao/codecs_permitidos.ps1' -Resolve)
 
 . $sut
 

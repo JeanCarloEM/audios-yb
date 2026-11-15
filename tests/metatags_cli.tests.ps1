@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $producer=Join-Path $repo 'tests/publicacao_produtor_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $producer).Hash -cne '59502B942A39451CF7DBD90785D1F809A86618142CB261D89102DAEF6D903F24'){throw 'Produtor de teste mudou'}
+if((Get-FileHash -LiteralPath $producer).Hash -cne 'C0A70D25DEB71357974A809584FB8CD5D415480D2DEC7649549A870AFFDE9288'){throw 'Produtor de teste mudou'}
 $driver=[IO.File]::ReadAllText($producer)
 function Replace-MetadataLiteral([string]$Text,[string]$Before,[string]$After){
  if([regex]::Matches($Text,[regex]::Escape($Before)).Count -ne 1){throw ('Ancora metadata nao unica: '+$Before)}
@@ -15,7 +15,7 @@ if([regex]::Matches($source,''CBR128'').Count -ne 2){throw ''Fixture document an
 $source=$source.Replace(''CBR128'',''CBR192'')
 $source=Replace-ProducerTestLiteral $source ''bitrate_minimo_historico_kbps=128'' ''bitrate_minimo_historico_kbps=192''
 $copyAnchor='' $scriptPath=Join-Path $case ''''baixar_audios_ytdlp.ps1''''''
-$copyExtra='' foreach($name in @(''''editorial_audio.ps1'''',''''decisao_metatags.ps1'''',''''argumentos_metatags_mp3.ps1'''',''''candidato_metatags_mp3.ps1'''',''''comparacao_tags_ordinal.ps1'''',''''mapa_tags_editoriais.ps1'''',''''validacao_tags_editoriais.ps1'''',''''validacao_candidato_metatags_mp3.ps1'''',''''plano_metatags_editoriais.ps1'''',''''leitura_campo_editorial.ps1'''',''''mapeamento_metatags_editoriais.ps1'''',''''preparo_metatags_editoriais.ps1'''')){[IO.File]::Copy((Join-Path $repo $name),(Join-Path $case $name),$false)}
+$copyExtra='' foreach($name in @(''''src/audio/editorial/editorial_audio.ps1'''',''''src/audio/editorial/decisao_metatags.ps1'''',''''src/audio/editorial/argumentos_metatags_mp3.ps1'''',''''src/audio/editorial/candidato_metatags_mp3.ps1'''',''''src/audio/editorial/comparacao_tags_ordinal.ps1'''',''''src/audio/editorial/mapa_tags_editoriais.ps1'''',''''src/audio/editorial/validacao_tags_editoriais.ps1'''',''''src/audio/editorial/validacao_candidato_metatags_mp3.ps1'''',''''src/audio/editorial/plano_metatags_editoriais.ps1'''',''''src/audio/editorial/leitura_campo_editorial.ps1'''',''''src/audio/editorial/mapeamento_metatags_editoriais.ps1'''',''''src/audio/editorial/preparo_metatags_editoriais.ps1'''')){[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName((Join-Path $case $name)));if([IO.File]::Exists((Join-Path $case $name))){if((Get-FileHash -LiteralPath (Join-Path $case $name)).Hash -cne (Get-FileHash -LiteralPath (Join-Path $repo $name)).Hash){throw "Auxiliar da fixture divergiu"}}else{[IO.File]::Copy((Join-Path $repo $name),(Join-Path $case $name),$false)}}
 ''
 $source=Replace-ProducerTestLiteral $source $copyAnchor ($copyExtra+$copyAnchor)
 $source=Replace-ProducerTestLiteral $source ''Observacoes=''''Fixture sintetica''''})'' ''Observacoes=''''Fixture sintetica'''';Album=''''Coletânea'''';Numero=''''003'''';Autor=''''Compositor''''})''

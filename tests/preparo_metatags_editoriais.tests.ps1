@@ -4,14 +4,14 @@ $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 if([string]::IsNullOrWhiteSpace($PositiveResultPath) -or -not [IO.Path]::IsPathFullyQualified($PositiveResultPath)){throw [ArgumentException]::new('PositiveResultPath absoluto obrigatorio')}
 $base=Join-Path $PSScriptRoot 'validacao_candidato_metatags_mp3.tests.ps1'
-if((Get-FileHash -LiteralPath $base).Hash -cne 'FBFC5E7F4BCF0DAF6640A9A6D21F3D1771515AA340EC6859A5B87FF86C1427C3'){throw 'Bootstrap diverge'}
+if((Get-FileHash -LiteralPath $base).Hash -cne '63E13F3EDEAF1C55F4D48E1BAE066DE446CE872F0DE86C95AB8EAC3E7A77AB55'){throw 'Bootstrap diverge'}
 $text=[IO.File]::ReadAllText($base);$cut=$text.IndexOf('# Fixture positiva192k;',[StringComparison]::Ordinal)
 if($cut -lt 0){throw 'Bootstrap ausente'}
 $bootstrap=$text.Substring(0,$cut);$declaration='$root = Split-Path $PSScriptRoot'
 if([regex]::Matches($bootstrap,[regex]::Escape($declaration)).Count -ne 1){throw 'Root bootstrap'}
 $bootstrap=$bootstrap.Replace($declaration,'')
 . ([scriptblock]::Create($bootstrap))
-foreach($file in @('leitura_campo_editorial.ps1','mapeamento_metatags_editoriais.ps1','decisao_metatags.ps1','plano_metatags_editoriais.ps1','preparo_metatags_editoriais.ps1')){. (Join-Path $root $file)}
+foreach($file in @('src/audio/editorial/leitura_campo_editorial.ps1','src/audio/editorial/mapeamento_metatags_editoriais.ps1','src/audio/editorial/decisao_metatags.ps1','src/audio/editorial/plano_metatags_editoriais.ps1','src/audio/editorial/preparo_metatags_editoriais.ps1')){. (Join-Path $root $file)}
 $positive=Get-Content -LiteralPath $PositiveResultPath -Raw|ConvertFrom-Json
 foreach($entry in @(@($positive.sourcePath,$positive.sourceSha256),@($positive.candidatePath,$positive.candidateSha256))){if((Get-FileHash -LiteralPath $entry[0]).Hash -cne $entry[1]){throw 'Artefato positivo alterado'}}
 $script:OriginalWriter=(Get-Item -LiteralPath 'Function:\New-Mp3EditorialTagCandidate').ScriptBlock

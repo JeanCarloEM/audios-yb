@@ -18,7 +18,7 @@ $script:Ffprobe = Join-Path $script:Root 'ffprobe.exe'
 $script:Exe = Join-Path $script:Root 'yt-dlp.exe'
 
 # Dot-source helper real (apenas funções reais, sem principal)
-. (Join-Path $script:Root 'codecs_permitidos.ps1')
+. (Join-Path $script:Root 'src/audio/validacao/codecs_permitidos.ps1')
 
 # Carregar definições de funções reais do principal via AST
 $principalPath = Join-Path $script:Root 'baixar_audios_ytdlp.ps1'

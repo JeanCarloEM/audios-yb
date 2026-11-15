@@ -2,11 +2,11 @@
 param([string]$HelperPath='')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'mapeamento_metatags_editoriais.ps1'}
-. (Join-Path $root 'leitura_campo_editorial.ps1')
-. (Join-Path $root 'comparacao_tags_ordinal.ps1')
-. (Join-Path $root 'decisao_metatags.ps1')
-. (Join-Path $root 'plano_metatags_editoriais.ps1')
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'src/audio/editorial/mapeamento_metatags_editoriais.ps1'}
+. (Join-Path $root 'src/audio/editorial/leitura_campo_editorial.ps1')
+. (Join-Path $root 'src/audio/editorial/comparacao_tags_ordinal.ps1')
+. (Join-Path $root 'src/audio/editorial/decisao_metatags.ps1')
+. (Join-Path $root 'src/audio/editorial/plano_metatags_editoriais.ps1')
 . $HelperPath
 $script:Cases=0;$script:Failures=0
 function Check-Requests([string]$Name,[object]$Row,[object]$Columns,[bool]$Ready,[hashtable]$Values,[hashtable]$Sources,[hashtable]$Reasons,[switch]$Invalid){

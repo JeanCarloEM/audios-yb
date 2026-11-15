@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$FixtureRoot)
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'editorial_audio.ps1')
+. (Join-Path $repo 'src/audio/editorial/editorial_audio.ps1')
 $source=Join-Path $FixtureRoot 'fonte.mp3'
 $marked=Join-Path $FixtureRoot 'marcado.mp3'
 $files=@($source,$marked)

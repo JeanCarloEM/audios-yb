@@ -2,9 +2,9 @@
 param([string]$HelperPath='')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'plano_metatags_editoriais.ps1'}
-. (Join-Path $root 'decisao_metatags.ps1')
-. (Join-Path $root 'comparacao_tags_ordinal.ps1')
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'src/audio/editorial/plano_metatags_editoriais.ps1'}
+. (Join-Path $root 'src/audio/editorial/decisao_metatags.ps1')
+. (Join-Path $root 'src/audio/editorial/comparacao_tags_ordinal.ps1')
 . $HelperPath
 $script:Cases=0;$script:Failures=0
 function Check-Plan([string]$Name,[object]$Current,[object]$Requested,[object]$Sources,[bool]$Ready,[hashtable]$ExpectedUpdates,[hashtable]$ExpectedDecisions,[switch]$Invalid){

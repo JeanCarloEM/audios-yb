@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $fixtureScriptsRoot=$PSScriptRoot
 [void][IO.Directory]::CreateDirectory((Join-Path $fixtureScriptsRoot '.runtime-cache-busca'))
 $harness=Join-Path $fixtureScriptsRoot 'direto_produtor_aac_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $harness).Hash -cne 'AE3795ECF1DF8138A9CFDFAA20FA27E152A1E0FC676AB19F2B6AA3A26873FF50'){throw 'Harness alterado'}
+if((Get-FileHash -LiteralPath $harness).Hash -cne '508463D4B9614057479C635EF4BF38BE78883F7E4B454A13200326F0F6A1A09A'){throw 'Harness alterado'}
 $ht=$null;$he=$null;$ha=[Management.Automation.Language.Parser]::ParseFile($harness,[ref]$ht,[ref]$he)
 $loops=@($ha.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.ForEachStatementAst]})
 if($he.Count -or $loops.Count -ne 1){throw 'Checkpoint do harness ambiguo'}

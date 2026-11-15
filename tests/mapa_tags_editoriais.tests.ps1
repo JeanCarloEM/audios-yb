@@ -2,9 +2,9 @@
 param([string]$HelperPath='')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'mapa_tags_editoriais.ps1'}
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'src/audio/editorial/mapa_tags_editoriais.ps1'}
 . $HelperPath
-. (Join-Path $root 'comparacao_tags_ordinal.ps1')
+. (Join-Path $root 'src/audio/editorial/comparacao_tags_ordinal.ps1')
 $script:Cases=0;$script:Failures=0
 function Check-EditorialMap([string]$Name,[object]$Before,[object]$Updates,[object]$Expected,[bool]$ExpectError=$false,[switch]$OmitUpdates){
  $script:Cases++;$stamp1=[Management.Automation.PSSerializer]::Serialize(@($Before,$Updates),15)

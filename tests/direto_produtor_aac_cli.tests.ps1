@@ -93,6 +93,16 @@ foreach($mode in $Modes){
  $selectionFixtureRoot=Join-Path $case 'src/selecao'
  [void][IO.Directory]::CreateDirectory($selectionFixtureRoot)
  foreach($selectionHelper in @('consulta_busca.ps1','selecao_automatica.ps1','selecao_busca.ps1','selecao_tecnica.ps1')){[IO.File]::Copy((Join-Path $repo ('src/selecao/'+$selectionHelper)),(Join-Path $selectionFixtureRoot $selectionHelper),$false)}
+ # As fixtures executam a distribuicao atual completa, preservando a hierarquia src.
+ $currentFixtureModules=@(Get-ChildItem -LiteralPath $repo -File -Filter '*.ps1'|Where-Object Name -cne 'baixar_audios_ytdlp.ps1')+@(Get-ChildItem -LiteralPath (Join-Path $repo 'src') -File -Recurse -Filter '*.ps1')
+ foreach($currentFixtureModule in $currentFixtureModules){
+  $currentFixtureRelative=[IO.Path]::GetRelativePath($repo,$currentFixtureModule.FullName)
+  $currentFixturePath=[IO.Path]::GetFullPath((Join-Path $case $currentFixtureRelative))
+  if(-not $currentFixturePath.StartsWith(([IO.Path]::GetFullPath($case)+[IO.Path]::DirectorySeparatorChar),[StringComparison]::OrdinalIgnoreCase)){throw 'Modulo fora da fixture'}
+  [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($currentFixturePath))
+  [IO.File]::Copy($currentFixtureModule.FullName,$currentFixturePath,$true)
+  if((Get-FileHash -LiteralPath $currentFixturePath).Hash -cne (Get-FileHash -LiteralPath $currentFixtureModule.FullName).Hash){throw 'Codigo copiado divergiu'}
+ }
  $scriptPath=Join-Path $case 'baixar_audios_ytdlp.ps1'
  [IO.File]::WriteAllText($scriptPath,$testSource,(New-Object Text.UTF8Encoding -ArgumentList $true))
  $config=@{variant=$variant;repo=$repo;fixture=$fixture;hash=$hash;no_input=$true;unique=($mode -eq 'auto_sem_aprovacao');fixed=($mode -in @('direto_interativo','retomada_musical','formatos_case_sensitive'));fallback=($mode -eq 'formatos_case_sensitive');formatCalls=@();offline=$false;remotes=0;reads=0;downloads=0;log=(Join-Path $case 'contadores.json')}

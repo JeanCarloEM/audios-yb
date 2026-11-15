@@ -2,9 +2,9 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $root=Split-Path -Parent $PSScriptRoot
-$helper=Join-Path $root 'nomeacao_editorial.ps1'
+$helper=Join-Path $root 'src/audio/nomeacao/nomeacao_editorial.ps1'
 
-$new=Join-Path $root 'mapeamento_nomeacao.ps1'
+$new=Join-Path $root 'src/audio/nomeacao/mapeamento_nomeacao.ps1'
 $t=$null;$e=$null
 $null=[Management.Automation.Language.Parser]::ParseFile($new,[ref]$t,[ref]$e)
 if($e.Count){throw 'Sintaxe invalida'}

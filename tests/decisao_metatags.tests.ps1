@@ -3,7 +3,7 @@ param([string]$HelperPath='')
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $root=Split-Path -Parent $PSScriptRoot
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'decisao_metatags.ps1'}
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'src/audio/editorial/decisao_metatags.ps1'}
 $t=$null;$e=$null
 $null=[Management.Automation.Language.Parser]::ParseFile($HelperPath,[ref]$t,[ref]$e)
 if($e.Count){throw 'Sintaxe do helper invalida'}

@@ -5,13 +5,13 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $script:Ffmpeg=Join-Path $root 'ffmpeg.exe';$script:Ffprobe=Join-Path $root 'ffprobe.exe'
 . (Join-Path $root 'tests' 'processo_capturado.ps1')
-. (Join-Path $root 'argumentos_metatags_mp3.ps1')
-. (Join-Path $root 'candidato_metatags_mp3.ps1')
-. (Join-Path $root 'editorial_audio.ps1')
-. (Join-Path $root 'mapa_tags_editoriais.ps1')
-. (Join-Path $root 'comparacao_tags_ordinal.ps1')
-. (Join-Path $root 'validacao_tags_editoriais.ps1')
-. (Join-Path $root 'validacao_candidato_metatags_mp3.ps1')
+. (Join-Path $root 'src/audio/editorial/argumentos_metatags_mp3.ps1')
+. (Join-Path $root 'src/audio/editorial/candidato_metatags_mp3.ps1')
+. (Join-Path $root 'src/audio/editorial/editorial_audio.ps1')
+. (Join-Path $root 'src/audio/editorial/mapa_tags_editoriais.ps1')
+. (Join-Path $root 'src/audio/editorial/comparacao_tags_ordinal.ps1')
+. (Join-Path $root 'src/audio/editorial/validacao_tags_editoriais.ps1')
+. (Join-Path $root 'src/audio/editorial/validacao_candidato_metatags_mp3.ps1')
 
 $t=$null;$e=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'baixar_audios_ytdlp.ps1'),[ref]$t,[ref]$e)

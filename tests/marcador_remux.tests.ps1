@@ -20,7 +20,7 @@ if([IO.Path]::GetFileName($source) -cne 'fonte.mp3'){throw 'Nome da fonte diverg
 if($sourceReceipt.fixture.hash -notmatch '^[0-9a-fA-F]{64}$' -or (Get-FileHash -LiteralPath $source).Hash -ne $sourceReceipt.fixture.hash){throw 'Fonte alterada'}
 $out=Join-Path $dir ('marcado-'+[Guid]::NewGuid().ToString('N')+'.mp3')
 . (Join-Path $PSScriptRoot 'processo_capturado.ps1')
-. (Join-Path $root 'editorial_audio.ps1')
+. (Join-Path $root 'src/audio/editorial/editorial_audio.ps1')
 if(Test-Path -LiteralPath $out){throw 'Saida ja existe; nao repetir remux'}
 $marker=ConvertTo-CollectionMarker (' MINHA COLET'+[char]0x00C2+'NEA ')
 $expected='Minha colet'+[char]0x00E2+'nea'

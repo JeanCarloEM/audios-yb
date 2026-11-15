@@ -5,7 +5,7 @@ $repo=Split-Path -Parent $PSScriptRoot
 $script:Root=$repo;$script:Exe=Join-Path $repo 'yt-dlp.exe'
 $script:Ffmpeg=Join-Path $repo 'ffmpeg.exe';$script:Ffprobe=Join-Path $repo 'ffprobe.exe'
 $script:Policy='fidelidade-128-v1';$script:Utf8=[Text.UTF8Encoding]::new($false);$script:Lock=$null
-. (Join-Path $repo 'codecs_permitidos.ps1')
+. (Join-Path $repo 'src/audio/validacao/codecs_permitidos.ps1')
 . (Join-Path $repo 'execucao_unica.ps1')
 . (Join-Path $repo 'publicacao_pendente.ps1')
 $tokens=$null;$errors=$null

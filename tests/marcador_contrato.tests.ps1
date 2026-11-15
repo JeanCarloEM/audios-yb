@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 1
-. (Join-Path (Split-Path $PSScriptRoot -Parent) 'editorial_audio.ps1')
+. (Join-Path (Split-Path $PSScriptRoot -Parent) 'src/audio/editorial/editorial_audio.ps1')
 # Expectativas do RCF7.3, com pares Unicode explicitos, independentes do helper.
 $smallDeseret = [char]::ConvertFromUtf32(0x10428)
 $capitalDeseret = [char]::ConvertFromUtf32(0x10400)

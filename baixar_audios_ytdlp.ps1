@@ -61,16 +61,16 @@ foreach ($forcedModule in @('src/selecao/selecao_forcada.ps1','src/selecao/prova
 }
 . (Join-Path $script:Root 'src/selecao/consulta_busca.ps1')
 . (Join-Path $script:Root 'src/selecao/selecao_busca.ps1')
-. (Join-Path $script:Root 'codecs_permitidos.ps1')
+. (Join-Path $script:Root 'src/audio/validacao/codecs_permitidos.ps1')
 . (Join-Path $script:Root 'src/audio/vocais/preferencia_vocal.ps1')
 . (Join-Path $script:Root 'src/audio/vocais/decisao_vocal.ps1')
 if ($ModeloNome -eq 'Musical') {
-    . (Join-Path $script:Root 'nomeacao_editorial.ps1')
-    . (Join-Path $script:Root 'mapeamento_nomeacao.ps1')
+    . (Join-Path $script:Root 'src/audio/nomeacao/nomeacao_editorial.ps1')
+    . (Join-Path $script:Root 'src/audio/nomeacao/mapeamento_nomeacao.ps1')
 }
 $script:MarcadorSolicitado = ''
 if (-not [string]::IsNullOrWhiteSpace($Marcador)) {
-    . (Join-Path $script:Root 'editorial_audio.ps1')
+    . (Join-Path $script:Root 'src/audio/editorial/editorial_audio.ps1')
     $script:MarcadorSolicitado = ConvertTo-CollectionMarker -Value $Marcador
 }
 if ($Metatags) {
@@ -78,8 +78,8 @@ if ($Metatags) {
     foreach ($column in $script:ColunasMetatags.Values) {
         if ($null -ne $column -and $column.Contains([char]0)) { throw [ArgumentException]::new('Coluna de metatags nao pode conter NUL.') }
     }
-    if ([string]::IsNullOrWhiteSpace($Marcador)) { . (Join-Path $script:Root 'editorial_audio.ps1') }
-    foreach ($dependency in @('decisao_metatags.ps1','argumentos_metatags_mp3.ps1','candidato_metatags_mp3.ps1','comparacao_tags_ordinal.ps1','mapa_tags_editoriais.ps1','validacao_tags_editoriais.ps1','validacao_candidato_metatags_mp3.ps1','plano_metatags_editoriais.ps1','leitura_campo_editorial.ps1','mapeamento_metatags_editoriais.ps1','preparo_metatags_editoriais.ps1')) {
+    if ([string]::IsNullOrWhiteSpace($Marcador)) { . (Join-Path $script:Root 'src/audio/editorial/editorial_audio.ps1') }
+    foreach ($dependency in @('src/audio/editorial/decisao_metatags.ps1','src/audio/editorial/argumentos_metatags_mp3.ps1','src/audio/editorial/candidato_metatags_mp3.ps1','src/audio/editorial/comparacao_tags_ordinal.ps1','src/audio/editorial/mapa_tags_editoriais.ps1','src/audio/editorial/validacao_tags_editoriais.ps1','src/audio/editorial/validacao_candidato_metatags_mp3.ps1','src/audio/editorial/plano_metatags_editoriais.ps1','src/audio/editorial/leitura_campo_editorial.ps1','src/audio/editorial/mapeamento_metatags_editoriais.ps1','src/audio/editorial/preparo_metatags_editoriais.ps1')) {
         . (Join-Path $script:Root $dependency)
     }
 }

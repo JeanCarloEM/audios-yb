@@ -1,7 +1,7 @@
 #requires -Version 7
 param([string]$HelperPath='')
 $ErrorActionPreference='Stop'
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path (Split-Path -Parent $PSScriptRoot) 'comparacao_tags_ordinal.ps1'}
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path (Split-Path -Parent $PSScriptRoot) 'src/audio/editorial/comparacao_tags_ordinal.ps1'}
 . $HelperPath
 $script:Cases=0;$script:Failures=0
 function Check-Map([string]$Name,[object]$Expected,[object]$Actual,[type]$ExceptionType){

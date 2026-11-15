@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $repo=Split-Path $PSScriptRoot -Parent
 $tokens=$null;$errors=$null
-$path=Join-Path $repo 'nomeacao_editorial.ps1'
+$path=Join-Path $repo 'src/audio/nomeacao/nomeacao_editorial.ps1'
 $null=[Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
 if($errors.Count){throw 'Helper com sintaxe invalida'}
 . $path

@@ -3,8 +3,8 @@ param([string]$HelperPath='',[switch]$SkipNative)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $root=Split-Path -Parent $PSScriptRoot
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'candidato_metatags_mp3.ps1'}
-. (Join-Path $root 'argumentos_metatags_mp3.ps1')
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'src/audio/editorial/candidato_metatags_mp3.ps1'}
+. (Join-Path $root 'src/audio/editorial/argumentos_metatags_mp3.ps1')
 $t=$null;$e=$null
 $null=[Management.Automation.Language.Parser]::ParseFile($HelperPath,[ref]$t,[ref]$e)
 if($e.Count){throw 'Helper com sintaxe invalida'}
@@ -100,7 +100,7 @@ foreach($scenarioMode in @('timeout','nonzero','missing','empty')){
 }
 if(-not $SkipNative){
  . (Join-Path $root 'tests/processo_capturado.ps1')
- . (Join-Path $root 'editorial_audio.ps1')
+ . (Join-Path $root 'src/audio/editorial/editorial_audio.ps1')
  Check-CandidateCase 'native_stream_copy' {
   $script:Mode='native'
   $nativeSource=Join-Path $dir 'native-source.mp3';$nativeOutput=Join-Path $dir 'native-candidate.mp3'

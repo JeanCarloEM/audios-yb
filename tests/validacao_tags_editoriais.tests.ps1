@@ -2,9 +2,9 @@
 param([string]$HelperPath='')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'validacao_tags_editoriais.ps1'}
-. (Join-Path $root 'mapa_tags_editoriais.ps1')
-. (Join-Path $root 'comparacao_tags_ordinal.ps1')
+if([string]::IsNullOrWhiteSpace($HelperPath)){$HelperPath=Join-Path $root 'src/audio/editorial/validacao_tags_editoriais.ps1'}
+. (Join-Path $root 'src/audio/editorial/mapa_tags_editoriais.ps1')
+. (Join-Path $root 'src/audio/editorial/comparacao_tags_ordinal.ps1')
 . $HelperPath
 $script:Cases=0;$script:Failures=0
 function Check-Snapshot([string]$Name,[object]$Before,[object]$After,[object]$Updates,[type]$ExceptionType){

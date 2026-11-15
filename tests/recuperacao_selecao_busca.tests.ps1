@@ -6,7 +6,7 @@ if($V3Only){
  # Reutiliza somente setup e New-RecoveryFixture, sem repetir testes aprovados.
  $fixtureScriptsRoot=$PSScriptRoot
  $harness=Join-Path $fixtureScriptsRoot 'intencao_reconciliacao.tests.ps1'
- if((Get-FileHash $harness).Hash -cne '82E512CE7A9ED0379BC28AF8B4E080B4AA20629FBBAFBC5ED233C744B44517F0'){throw 'Harness alterado'}
+ if((Get-FileHash $harness).Hash -cne '505A1CC6312E9A2712C52D5B9B2AD9430E0C07DF80F95C983FC5080D705E066A'){throw 'Harness alterado'}
  $text=[IO.File]::ReadAllText($harness)
  $ht=$null;$he=$null;$ha=[Management.Automation.Language.Parser]::ParseFile($harness,[ref]$ht,[ref]$he)
  $block=@($ha.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.TryStatementAst] -and $_.Extent.Text.Contains("New-RecoveryFixture -Name 'not-persisted'")})

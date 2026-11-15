@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $base=Join-Path $PSScriptRoot 'metatags_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $base).Hash -cne '09B1433827C878D459B74CD5A4BE05A89742031BF3EE93800E16CA7E7F1D4746'){throw 'Teste base mudou'}
+if((Get-FileHash -LiteralPath $base).Hash -cne '10688315F2ED4C459EB24DB6D5C30AD3F014D6F55D12DADB1168E50147FA2846'){throw 'Teste base mudou'}
 $source=[IO.File]::ReadAllText($base)
 function Quote-Combo([string]$Value){return ([string][char]39+$Value.Replace([string][char]39,([string][char]39+[char]39))+[char]39)}
 function Put-ComboLiteral([string]$Text,[object]$Node,[string]$Value){
@@ -17,15 +17,15 @@ $extension=$extNodes[0].Value
 $t=$null;$e=$null;$ea=[Management.Automation.Language.Parser]::ParseInput($extension,[ref]$t,[ref]$e)
 if($e.Count){throw 'Extension parse'}
 $callNodes=@($ea.FindAll({param($n)$n -is [Management.Automation.Language.StringConstantExpressionAst] -and $n.Value.Contains(' -Metatags -ColunaAlbumTag Album')},$true))
-$copyNodes=@($ea.FindAll({param($n)$n -is [Management.Automation.Language.StringConstantExpressionAst] -and $n.Value.Contains('preparo_metatags_editoriais.ps1')},$true))
+$copyNodes=@($ea.FindAll({param($n)$n -is [Management.Automation.Language.StringConstantExpressionAst] -and $n.Value.Contains('src/audio/editorial/preparo_metatags_editoriais.ps1')},$true))
 $hookNodes=@($ea.FindAll({param($n)$n -is [Management.Automation.Language.StringConstantExpressionAst] -and $n.Value.Contains('$sourceHashBeforeTags=') -and $n.Value.Contains('$tagProbe=$probeRun.Stdout')},$true))
 if($callNodes.Count -ne 1 -or $copyNodes.Count -ne 1 -or $hookNodes.Count -ne 1){throw 'Catalogo combo nao unico'}
 $tail=' -ColunaAutorTag Autor }'
 if([regex]::Matches($callNodes[0].Value,[regex]::Escape($tail)).Count -ne 1){throw 'Invocation tail'}
 $call=$callNodes[0].Value.Replace($tail,' -ColunaAutorTag Autor -Marcador ''Grupo DJ'' -ModeloNome Musical -ColunaAutor Autor -ColunaTrack Numero -ColunaTitulo Musica -LarguraTrack 3 }')
-$oldCopy='''preparo_metatags_editoriais.ps1'''
+$oldCopy='''src/audio/editorial/preparo_metatags_editoriais.ps1'''
 if([regex]::Matches($copyNodes[0].Value,[regex]::Escape($oldCopy)).Count -ne 1){throw 'Copy tail'}
-$copy=$copyNodes[0].Value.Replace($oldCopy,'''preparo_metatags_editoriais.ps1'',''nomeacao_editorial.ps1'',''mapeamento_nomeacao.ps1''')
+$copy=$copyNodes[0].Value.Replace($oldCopy,'''src/audio/editorial/preparo_metatags_editoriais.ps1'',''src/audio/nomeacao/nomeacao_editorial.ps1'',''src/audio/nomeacao/mapeamento_nomeacao.ps1''')
 $checks='  if(-not [string]::Equals([string]$tagProbe.format.tags.marcador_coletanea,''Grupo dj'',[StringComparison]::Ordinal)){throw ''Marcador final divergente''}
   $markerAudit=$record.auditoria.marcador
   $tagAudit=$record.auditoria.metatags
