@@ -1,3 +1,6 @@
 # Binarios Windows utilizados e testados; conteudo integral em Git LFS.
 /ffmpeg.exe filter=lfs diff=lfs merge=lfs -text
 /ffprobe.exe filter=lfs diff=lfs merge=lfs -text
+
+# Rascunhos historicos: preservar bytes originais, inclusive finais de linha.
+/docs/rascunhos/*.ps1.txt -text whitespace=-blank-at-eof

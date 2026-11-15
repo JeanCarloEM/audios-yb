@@ -5,6 +5,12 @@
 # Fixtures geradas, copias de ferramentas e saidas descartaveis dos testes.
 /tests/.runtime-*/
 
+# Handoffs operacionais temporarios; nao sao fontes nem evidencias revisadas.
+/tests/.runtime-*.txt
+
+# Player auxiliar local, sem dependencia no codigo ou origem validada no manifesto.
+/ffplay.exe
+
 # Runtime Node privado; nunca versionar executaveis ou ponteiros de cache.
 /.node-runtime/
 /.node-runtime-recovery/

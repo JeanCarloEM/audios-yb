@@ -1,0 +1,281 @@
+#requires -Version 7.0
+# RCF 7.2/7.3: marcador MP3, tags intactas, sem reencode, payload comprimido
+
+$ErrorActionPreference = 'Stop'
+
+$script:TestDir = $PSScriptRoot
+$script:RootDir = Split-Path $script:TestDir -Parent
+$script:FFmpeg = Join-Path $script:RootDir 'ffmpeg.exe'
+$script:FFprobe = Join-Path $script:RootDir 'ffprobe.exe'
+
+# Dot-source helper
+. (Join-Path $script:RootDir 'editorial_audio.ps1')
+
+function Get-HashFromStream {
+    param([string]$InputPath)
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $script:FFmpeg
+    $psi.Arguments = "-y -i `"$InputPath`" -map 0:a:0 -c:a copy -f hash -hash sha256 -"
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $stdout = $proc.StandardOutput.ReadToEnd()
+    $stderr = $proc.StandardError.ReadToEnd()
+    $proc.WaitForExit()
+
+    if ($proc.ExitCode -ne 0) {
+        throw "Falha ao obter hash do payload. stderr: $stderr"
+    }
+
+    $hashLine = $stdout | Select-String '^SHA256=' | Select-Object -First 1
+    if (-not $hashLine) { throw "Hash não encontrado na saída do ffmpeg" }
+    return $hashLine.Line.Substring('SHA256='.Length)
+}
+
+function Get-AudioInfo {
+    param([string]$InputPath)
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $script:FFprobe
+    $psi.Arguments = "-v quiet -print_format json -show_format -show_streams `"$InputPath`""
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $stdout = $proc.StandardOutput.ReadToEnd()
+    $stderr = $proc.StandardError.ReadToEnd()
+    $proc.WaitForExit()
+
+    if ($proc.ExitCode -ne 0) {
+        throw "Falha ao obter informações do áudio. stderr: $stderr"
+    }
+
+    return $stdout | ConvertFrom-Json
+}
+
+function Assert-AreEqual {
+    param([string]$Expected, [string]$Actual, [string]$Message)
+    if ($Expected -cne $Actual) {
+        throw ("{0}: esperado='{1}', obtido='{2}'" -f $Message, $Expected, $Actual)
+    }
+}
+
+function Assert-True {
+    param([bool]$Condition, [string]$Message)
+    if (-not $Condition) {
+        $msg = if ([string]::IsNullOrEmpty($Message)) { "Falha na verificação" } else { $Message }
+        if ([string]::IsNullOrEmpty($msg)) { $msg = "Falha na verificação" }
+        throw $msg
+    }
+}
+
+# Fixture: gerar 2s de ruído sintético MP3 com sentinelas
+$guid = [System.Guid]::NewGuid().ToString('N')
+$runtimeDir = Join-Path $script:TestDir ".runtime-marcador-mp3-$guid"
+New-Item -ItemType Directory -Path $runtimeDir | Out-Null
+
+$sourceMp3 = Join-Path $runtimeDir 'fonte.mp3'
+$outputMp3 = Join-Path $runtimeDir 'destino.mp3'
+
+# Gerar ruído sintético 2s, 44.1kHz, estéreo, 192kbps, MP3
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $script:FFmpeg
+$psi.Arguments = "-y -f lavfi -i `"anullsrc=cl=stereo:r=44100:d=2`" -c:a libmp3lame -b:a 192k `"$sourceMp3`""
+$psi.RedirectStandardOutput = $true
+$psi.RedirectStandardError = $true
+$psi.UseShellExecute = $false
+$psi.CreateNoWindow = $true
+
+$proc = [System.Diagnostics.Process]::Start($psi)
+$stdout = $proc.StandardOutput.ReadToEnd()
+$stderr = $proc.StandardError.ReadToEnd()
+$proc.WaitForExit()
+
+if ($proc.ExitCode -ne 0) {
+    throw "Falha ao gerar ruído sintético. stderr: $stderr"
+}
+
+# Aplicar sentinelas de tags
+$tags = @{
+    artist = 'AC/DC'
+    title = 'iTunes DJ'
+    album = 'Album teste'
+    track = '12'
+    composer = 'Autor teste'
+    genre = 'Genero teste'
+    comment = 'Comentario teste'
+}
+
+$tempMp3 = Join-Path $runtimeDir 'temp.mp3'
+$argList = @('-y', '-i', $sourceMp3, '-map', '0:a:0', '-c:a', 'copy', '-id3v2_version', '3')
+foreach ($key in $tags.Keys) {
+    $argList += "-metadata"
+    $argList += "$key=`"$($tags[$key])`""
+}
+$argList += $tempMp3
+
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $script:FFmpeg
+$psi.Arguments = $argList -join ' '
+$psi.RedirectStandardOutput = $true
+$psi.RedirectStandardError = $true
+$psi.UseShellExecute = $false
+$psi.CreateNoWindow = $true
+
+$proc = [System.Diagnostics.Process]::Start($psi)
+$stdout = $proc.StandardOutput.ReadToEnd()
+$stderr = $proc.StandardError.ReadToEnd()
+$proc.WaitForExit()
+
+if ($proc.ExitCode -ne 0) {
+    throw "Falha ao aplicar sentinelas de tags. stderr: $stderr"
+}
+
+# Substituir fonte original
+Move-Item -Path $tempMp3 -Destination $sourceMp3 -Force
+
+# Obter hash do payload antes do remux
+$hashBefore = Get-HashFromStream $sourceMp3
+Assert-True ($hashBefore -match '^[a-f0-9]{64}$') "Hash do payload antes inválido"
+
+# Probe antes
+$infoBefore = Get-AudioInfo $sourceMp3
+$tagsBefore = @{}
+foreach ($tag in $infoBefore.format.tags.PSObject.Properties) {
+    $tagsBefore[$tag.Name] = $tag.Value.Normalize([Text.NormalizationForm]::FormC)
+}
+
+# Remux para OUT com marcador_coletanea
+$markerValue = ConvertTo-CollectionMarker ' MINHA COLETÂNEA '
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $script:FFmpeg
+$psi.Arguments = "-i `"$sourceMp3`" -map 0:a:0 -map_metadata 0 -c:a copy -id3v2_version 3 -metadata marcador_coletanea=`"$markerValue`" -n `"$outputMp3`""
+$psi.RedirectStandardOutput = $true
+$psi.RedirectStandardError = $true
+$psi.UseShellExecute = $false
+$psi.CreateNoWindow = $true
+
+$proc = [System.Diagnostics.Process]::Start($psi)
+$stdout = $proc.StandardOutput.ReadToEnd()
+$stderr = $proc.StandardError.ReadToEnd()
+$proc.WaitForExit()
+
+if ($proc.ExitCode -ne 0) {
+    throw "Falha ao remuxar com marcador_coletanea. stderr: $stderr"
+}
+
+# Probe depois
+$infoAfter = Get-AudioInfo $outputMp3
+$tagsAfter = @{}
+foreach ($tag in $infoAfter.format.tags.PSObject.Properties) {
+    $tagsAfter[$tag.Name] = $tag.Value
+}
+
+# Obter hash do payload após remux
+$hashAfter = Get-HashFromStream $outputMp3
+
+# Verificações
+$checks = @{}
+
+# 1. Tags originais intactas
+foreach ($key in $tags.Keys) {
+    Assert-AreEqual $tags[$key] $tagsAfter[$key] "Tag '$key' alterada"
+    $checks["tag_$key"] = "ok"
+}
+
+# 2. marcador_coletanea recuperado corretamente
+$expectedMarker = ('Minha colet'+[char]0x00E2+'nea').Normalize([Text.NormalizationForm]::FormC)
+$actualMarker = $tagsAfter.marcador_coletanea.Normalize([Text.NormalizationForm]::FormC)
+# Depuração: exibir valores em hexadecimal
+$expectedHex = -join ($expectedMarker.ToCharArray() | ForEach-Object { "{0:X4}" -f $_ })
+$actualHex = -join ($actualMarker.ToCharArray() | ForEach-Object { "{0:X4}" -f $_ })
+if ($expectedHex -cne $actualHex) {
+    throw ("marcador_coletanea incorreto: esperado='{0}' ({1}), obtido='{2}' ({3})" -f $expectedMarker, $expectedHex, $actualMarker, $actualHex)
+}
+$checks["marcador_coletanea"] = "ok"
+
+# 3. Exatamente 1 stream de áudio
+Assert-AreEqual "1" $infoAfter.streams.Count.ToString() "Número de streams incorreto"
+$checks["stream_count"] = "ok"
+
+# 4. Codec/rate/channels/duração equivalentes
+$streamBefore = $infoBefore.streams[0]
+$streamAfter = $infoAfter.streams[0]
+Assert-AreEqual $streamBefore.codec_name $streamAfter.codec_name "Codec alterado"
+Assert-AreEqual $streamBefore.sample_rate $streamAfter.sample_rate "Sample rate alterado"
+Assert-AreEqual $streamBefore.channels $streamAfter.channels "Número de canais alterado"
+Assert-AreEqual $streamBefore.duration $streamAfter.duration "Duração alterada"
+$checks["codec"] = $streamBefore.codec_name
+$checks["sample_rate"] = $streamBefore.sample_rate
+$checks["channels"] = $streamBefore.channels
+$checks["duration"] = $streamBefore.duration
+
+# 5. Payload idêntico (SHA256)
+Assert-AreEqual $hashBefore $hashAfter "Payload alterado"
+$checks["payload_hash"] = $hashBefore
+
+# 6. Arquivo não vazio
+$fileInfo = Get-Item $outputMp3
+Assert-True ($fileInfo.Length -gt 0) "Arquivo de saída vazio"
+$checks["output_size"] = $fileInfo.Length
+
+# 7. Versões FFmpeg/ffprobe
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $script:FFmpeg
+$psi.Arguments = "-version"
+$psi.RedirectStandardOutput = $true
+$psi.RedirectStandardError = $true
+$psi.UseShellExecute = $false
+$psi.CreateNoWindow = $true
+
+$proc = [System.Diagnostics.Process]::Start($psi)
+$stdout = $proc.StandardOutput.ReadToEnd()
+$stderr = $proc.StandardError.ReadToEnd()
+$proc.WaitForExit()
+
+if ($proc.ExitCode -ne 0) {
+    throw "Falha ao obter versão do ffmpeg. stderr: $stderr"
+}
+
+$ffmpegVer = $stdout | Select-String 'version' | Select-Object -First 1
+
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $script:FFprobe
+$psi.Arguments = "-version"
+$psi.RedirectStandardOutput = $true
+$psi.RedirectStandardError = $true
+$psi.UseShellExecute = $false
+$psi.CreateNoWindow = $true
+
+$proc = [System.Diagnostics.Process]::Start($psi)
+$stdout = $proc.StandardOutput.ReadToEnd()
+$stderr = $proc.StandardError.ReadToEnd()
+$proc.WaitForExit()
+
+if ($proc.ExitCode -ne 0) {
+    throw "Falha ao obter versão do ffprobe. stderr: $stderr"
+}
+
+$ffprobeVer = $stdout | Select-String 'version' | Select-Object -First 1
+
+$checks["ffmpeg_version"] = $ffmpegVer.Line
+$checks["ffprobe_version"] = $ffprobeVer.Line
+
+# Saída
+@{
+    version = 1
+    source_file = $sourceMp3
+    output_file = $outputMp3
+    source_payload_hash = $hashBefore
+    output_payload_hash = $hashAfter
+    tags_before = $tagsBefore
+    tags_after = $tagsAfter
+    checks = $checks
+    notes = "FFmpeg/ffprobe Windows; player GUI, M4A, multivalor, idempotência e integração não homologados"
+} | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path $script:TestDir "marcador_mp3.receipt.json") -Encoding UTF8
+
+Write-Output "PASS"
