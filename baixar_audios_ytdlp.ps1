@@ -1252,7 +1252,27 @@ try {
                     '--no-write-info-json', '--no-write-thumbnail', '--no-write-description',
                     '--no-write-subs', '--no-write-auto-subs', '--no-write-comments',
                     '--no-mtime', '--', $rec.url_video)
-                $dl = Invoke-Checked -Arguments $opts -Timeout 1800
+                # source-reuse-before-transport-v1
+                if ([IO.File]::Exists($target)) {
+                    $sourceItem = Get-Item -LiteralPath $target
+                    $sourceParent = Get-Item -LiteralPath $sourceDir
+                    if (($sourceItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -or ($sourceParent.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                        $lastDiagnostic='fonte_local_invalida'; $lastError='Fonte local redirecionada; preservada sem download'; break
+                    }
+                    $localSourceHash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+                    $priorSourceAudit=$rec.auditoria
+                    if ($priorSourceAudit -is [Collections.IDictionary] -and
+                        [string]$priorSourceAudit.origem_formato_id -ceq [string]$fmt.id -and
+                        [string]$priorSourceAudit.origem_url -ceq [string]$rec.url_video -and
+                        $priorSourceAudit.origem_sha256 -is [string] -and $priorSourceAudit.origem_sha256 -match '\A[0-9a-fA-F]{64}\z' -and
+                        -not [string]::Equals($localSourceHash,$priorSourceAudit.origem_sha256,[StringComparison]::OrdinalIgnoreCase)) {
+                        $lastDiagnostic='integridade_fonte_local'; $lastError='SHA256 da fonte local diverge da auditoria anterior; preservada sem download'; break
+                    }
+                    $rec.reuso_fonte=@{video_id=$videoId;formato_id=[string]$fmt.id;arquivo=$filename;sha256=$localSourceHash;bytes=[long]$sourceItem.Length}
+                    $dl=@{code=0;tentativas=0;out='fonte_local_reutilizada';err='';diagnostico='';timeout=$false}
+                } else {
+                    $dl = Invoke-Checked -Arguments $opts -Timeout 1800
+                }
                 $rec.tentativas = [int]$rec.tentativas + [int]$dl.tentativas
                 $rec.tentativas_download = [int]$rec.tentativas_download + [int]$dl.tentativas
                 if ($dl.code -ne 0) {
