@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'elevacao_windows.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/plataforma/windows/elevacao_windows.ps1')
 # Oracle independente: buffer nativo, separado da implementacao do helper.
 # ABI/semantica: Microsoft Learn GetTokenInformation, TOKEN_ELEVATION(_TYPE).
 Add-Type -TypeDefinition @'
@@ -41,7 +41,7 @@ Assert (-not $first.ContainsKey('needs_elevation') -and -not $first.ContainsKey(
 $second=Get-WindowsElevationFacts
 Assert ($second.platform -ceq $first.platform -and $second.elevation_type -ceq $first.elevation_type -and $second.is_elevated -eq $first.is_elevated) 'Nova chamada sem redefinir tipo/alterar estado'
 Assert ([Diagnostics.Process]::GetCurrentProcess().Id -gt 0) 'Consulta permanece no processo atual'
-$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path (Split-Path -Parent $PSScriptRoot) 'elevacao_windows.ps1'),[ref]$t,[ref]$e)
+$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path (Split-Path -Parent $PSScriptRoot) 'src/plataforma/windows/elevacao_windows.ps1'),[ref]$t,[ref]$e)
 $f=@($a.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Get-WindowsElevationFacts'},$false))
 if($e.Count -or $f.Count -ne 1){throw 'Probe de plataforma ambiguo'}
 $platform='$PSVersionTable.Platform'

@@ -1,4 +1,4 @@
-﻿# ambiente_portatil.ps1 - Layout de script portátil
+﻿# src/infraestrutura/ambiente_portatil.ps1 - Layout de script portátil
 # Dot-source PS7+, descoberta de caminhos e CSV sem efeitos no lote
 
 function Get-ScriptLayout([string]$ScriptPath) {

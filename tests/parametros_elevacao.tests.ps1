@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'parametros_elevacao.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/plataforma/windows/parametros_elevacao.ps1')
 $checks=0
 function Assert($ok,$why){if(!$ok){throw $why};$script:checks++}
 function Decode($payload){[Management.Automation.PSSerializer]::Deserialize([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($payload)))}

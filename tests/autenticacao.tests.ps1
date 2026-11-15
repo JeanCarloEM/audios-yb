@@ -3,7 +3,7 @@ Set-StrictMode -Version 1
 $repo=Split-Path $PSScriptRoot -Parent
 $script:Root=$repo
 . (Join-Path $repo 'src/aquisicao/autenticacao_ytdlp.ps1')
-. (Join-Path $repo 'ambiente_portatil.ps1')
+. (Join-Path $repo 'src/infraestrutura/ambiente_portatil.ps1')
 $t=$null;$e=$null
 $a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'baixar_audios_ytdlp.ps1'),[ref]$t,[ref]$e)
 if($e.Count){throw 'Sintaxe principal invalida'}

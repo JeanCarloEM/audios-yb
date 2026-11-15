@@ -39,11 +39,11 @@ $encodedRoot = "{0}"
 $payload = "{1}"
 $root = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encodedRoot))
 $ErrorActionPreference = 'Stop'
-. (Join-Path $root 'elevacao_windows.ps1')
+. (Join-Path $root 'src/plataforma/windows/elevacao_windows.ps1')
 if (-not (Get-WindowsElevationFacts).is_elevated) {
     throw "Elevação não obtida."
 }
-. (Join-Path $root 'leitura_parametros_elevacao.ps1')
+. (Join-Path $root 'src/plataforma/windows/leitura_parametros_elevacao.ps1')
 $parameters = ConvertFrom-ElevationParameterPayload $payload
 &(Join-Path $root 'baixar_audios_ytdlp.ps1') @parameters
 if (-not $?) { exit 1 } else { exit 0 }

@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=Split-Path $PSScriptRoot -Parent
-. (Join-Path $repo 'ambiente_portatil.ps1')
+. (Join-Path $repo 'src/infraestrutura/ambiente_portatil.ps1')
 $work=Join-Path $PSScriptRoot ('.runtime-discovery-'+[guid]::NewGuid().ToString('N'))
 $root=Join-Path $work 'raiz com acento á'
 $other=Join-Path $work 'cwd isca'

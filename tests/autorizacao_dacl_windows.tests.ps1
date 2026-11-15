@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'autorizacao_dacl_windows.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/plataforma/windows/autorizacao_dacl_windows.ps1')
 $checks=0
 function Assert($ok,$why){if(!$ok){throw $why};$script:checks++}
 function Descriptor([string]$sddl){$sd=[Security.AccessControl.RawSecurityDescriptor]::new($sddl);$bytes=[byte[]]::new($sd.BinaryLength);$sd.GetBinaryForm($bytes,0);return ,$bytes}

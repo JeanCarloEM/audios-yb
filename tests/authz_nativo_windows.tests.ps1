@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop';$checks=0
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'authz_nativo_windows.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/plataforma/windows/authz_nativo_windows.ps1')
 function Assert($ok,$why){if(!$ok){throw $why};$script:checks++}
 Assert (@(Initialize-WindowsAuthzNative).Count -eq 0) 'Inicialização não emite saída'
 $native=[AudiosYb.Security.AuthzNativeV1.Native];$assembly=$native.Assembly

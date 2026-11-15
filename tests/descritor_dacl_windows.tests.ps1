@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop';$checks=0
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'descritor_dacl_windows.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/plataforma/windows/descritor_dacl_windows.ps1')
 function Assert($ok,$why){if(!$ok){throw $why};$script:checks++}
 function Descriptor([string]$sddl){$sd=[Security.AccessControl.RawSecurityDescriptor]::new($sddl);$bytes=[byte[]]::new($sd.BinaryLength);$sd.GetBinaryForm($bytes,0);return ,$bytes}
 function MustReject($sd,$mask){$failed=$false;try{$null=ConvertTo-WindowsBasicDaclInput -SecurityDescriptor $sd -DesiredAccess $mask}catch{$failed=$true};Assert $failed 'Entrada fora do contrato deve falhar'}

@@ -1,8 +1,8 @@
 #requires -Version 7.0
 using namespace System.Management.Automation.Language
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot '..\comando_elevacao.ps1')
-. (Join-Path $PSScriptRoot '..\leitura_parametros_elevacao.ps1')
+. (Join-Path $PSScriptRoot '..\src/plataforma/windows/comando_elevacao.ps1')
+. (Join-Path $PSScriptRoot '..\src/plataforma/windows/leitura_parametros_elevacao.ps1')
 $checks = 0
 $failures = 0
 function Assert-True {

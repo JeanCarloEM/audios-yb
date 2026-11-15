@@ -48,7 +48,7 @@ param(
 Set-StrictMode -Version 1.0
 $ErrorActionPreference = 'Stop'
 if ($null -ne $LarguraTrack -and ($LarguraTrack -lt 1 -or $LarguraTrack -gt 145)) { throw [ArgumentOutOfRangeException]::new('LarguraTrack', 'Valor deve estar entre 1 e 145.') }
-. (Join-Path $PSScriptRoot 'ambiente_portatil.ps1')
+. (Join-Path $PSScriptRoot 'src/infraestrutura/ambiente_portatil.ps1')
 $script:Layout = Get-ScriptLayout -ScriptPath $PSCommandPath
 $script:Root = $script:Layout.Root
 . (Join-Path $script:Root 'src/selecao/selecao_tecnica.ps1')
@@ -815,7 +815,7 @@ try {
     if ($Force -and $Interativo) { throw 'Force e Interativo sao mutuamente exclusivos' }
     $NaoInterativo = -not [bool]$Interativo
     # output-write-preflight-startup-v1: comprova escrita antes de baixar ferramentas.
-    . (Join-Path $script:Root 'preflight_diretorios.ps1')
+    . (Join-Path $script:Root 'src/infraestrutura/preflight_diretorios.ps1')
     $null = Initialize-OutputWriteAccess -Out $script:Out
     # ytdlp-bootstrap-startup-v1: preparo antes da validacao de versoes e do lote.
     $tools = Resolve-ScriptTools -Root $script:Root -BootstrapYtdlp -BootstrapFfmpeg -BootstrapNode -NodeCacheRoot $script:Out

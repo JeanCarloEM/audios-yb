@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'preflight_diretorios.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/infraestrutura/preflight_diretorios.ps1')
 $tests=(Get-Item -LiteralPath $PSScriptRoot).FullName
 $root=Join-Path $tests ('.runtime-output-preflight-'+[guid]::NewGuid().ToString('N'))
 if([IO.Path]::GetDirectoryName($root) -cne $tests){throw 'Fixture fora de tests'}

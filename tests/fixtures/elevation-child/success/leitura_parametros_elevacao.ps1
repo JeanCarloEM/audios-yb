@@ -1,1 +1,0 @@
-. (Join-Path $PSScriptRoot '../../../../leitura_parametros_elevacao.ps1')

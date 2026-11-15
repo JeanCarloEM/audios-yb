@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'comando_elevacao.ps1')
+. (Join-Path $repo 'src/plataforma/windows/comando_elevacao.ps1')
 $tokens=$null;$errors=$null;$main=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'baixar_audios_ytdlp.ps1'),[ref]$tokens,[ref]$errors)
 if($errors.Count){throw 'AST principal invalida'}
 $fn=@($main.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Invoke-Ytdlp'},$true))

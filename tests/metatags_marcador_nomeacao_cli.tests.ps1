@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $base=Join-Path $PSScriptRoot 'metatags_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $base).Hash -cne '3E8F4742D98CD7064FD3F4161A72997F6791F771F5C7C16B91C86544A8775204'){throw 'Teste base mudou'}
+if((Get-FileHash -LiteralPath $base).Hash -cne 'C43D07FB4BDA78A2241F74207ABFF0A6936EFF040166BC5AF67C42B2042B5AC5'){throw 'Teste base mudou'}
 $source=[IO.File]::ReadAllText($base)
 function Quote-Combo([string]$Value){return ([string][char]39+$Value.Replace([string][char]39,([string][char]39+[char]39))+[char]39)}
 function Put-ComboLiteral([string]$Text,[object]$Node,[string]$Value){

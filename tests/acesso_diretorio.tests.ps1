@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'acesso_diretorio.ps1')
+. (Join-Path $repo 'src/infraestrutura/acesso_diretorio.ps1')
 $tests=(Get-Item -LiteralPath (Join-Path $repo 'tests')).FullName
 $fixture=Join-Path $tests ('.runtime-directory-probe-check-'+[guid]::NewGuid().ToString('N'))
 if([IO.Path]::GetDirectoryName($fixture) -cne $tests){throw 'Fixture fora de tests'}

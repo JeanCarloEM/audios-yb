@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $harness=Join-Path $repo 'tests/execucao_unica.tests.ps1'
-if((Get-FileHash -LiteralPath $harness).Hash -cne '1E773F810DE0FC707D22C7537B2F29E4D9EF6B94F3B084357680B44CCB0C17F9'){throw 'Harness mudou: revisar adaptacao'}
+if((Get-FileHash -LiteralPath $harness).Hash -cne '3B07588A2A7BDEDACD4217C2CCC21A6A0C1D26BA63C003C3DADACF60724BF11C'){throw 'Harness mudou: revisar adaptacao'}
 $source=[IO.File]::ReadAllText($harness)
 function Replace-UniqueMarkerTest([string]$Text,[string]$Old,[string]$New){
  if($Text.IndexOf($Old,[StringComparison]::Ordinal) -lt 0 -or $Text.IndexOf($Old,[StringComparison]::Ordinal) -ne $Text.LastIndexOf($Old,[StringComparison]::Ordinal)){throw 'Ancora de teste ausente/ambigua'}
