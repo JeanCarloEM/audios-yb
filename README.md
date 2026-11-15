@@ -203,7 +203,7 @@ A aprovacao forcada nao e uma verificacao de vocais. Fonte ausente ou reprovada,
 
 O modo assistido nao preenche aprovacoes sozinho. Candidatos incoerentes ou inexistentes exigem revisar a consulta ou o link; `-Force` nao inventa uma correspondencia. Nenhum dos modos garante superar restricoes externas ou comprovar instrumentalidade.
 
-Audios ja presentes em `.controle/fontes/<VideoId>/<Formato>.<ext>` sao reaproveitados antes de chamar o transporte. Registro de ID/formato, tamanho e SHA-256 conserva a rastreabilidade. Hash anterior divergente, arquivo redirecionado, truncamento ou outra falha tecnica preservam o arquivo e impedem sua publicacao. A fonte aprovada segue o processamento/conversao existente; no caminho nativo, os mesmos bytes podem ser movidos ao destino final, sem novo download.
+Audios ja presentes em `.controle/fontes/<VideoId>/<Formato>.<ext>` sao priorizados entre os formatos admissiveis e reaproveitados antes de chamar o transporte. A ordem e preservada dentro dos grupos presentes/ausentes; um formato ausente nao provoca download quando outra fonte aprovada ja pode ser usada. Registro de ID/formato, tamanho e SHA-256 conserva a rastreabilidade. Hash anterior divergente, arquivo redirecionado, truncamento ou outra falha tecnica preservam o arquivo e impedem sua publicacao. A fonte aprovada segue o processamento/conversao existente; no caminho nativo, os mesmos bytes podem ser movidos ao destino final, sem novo download.
 
 ## Estrutura e verificacao do fluxo de selecao
 

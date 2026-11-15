@@ -1,5 +1,5 @@
 #requires -Version 7.0
-param([switch]$Corrompida)
+param([switch]$Corrompida,[switch]$MultiFormato)
 $Scenario='valid'
 $ErrorActionPreference='Stop'
 $fixtureScriptsRoot=$PSScriptRoot
@@ -47,6 +47,27 @@ if($parseErrors.Count -or $transportMocks.Count -ne 2){throw 'Mock de transporte
 $mock=$transportMocks[-1]
 $denyTransport="function Invoke-Checked([string[]]"+'$Arguments'+",[int]"+'$Timeout'+"=100) { throw 'REDUNDANT_AUDIO_TRANSPORT_FORBIDDEN' }"
 $runner=$runner.Remove($mock.Extent.StartOffset,$mock.Extent.EndOffset-$mock.Extent.StartOffset).Insert($mock.Extent.StartOffset,$denyTransport)
+if($MultiFormato){
+ $metadataMocks=@($runnerAst.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Get-Info'},$true)|Sort-Object {$_.Extent.StartOffset})
+ if($metadataMocks.Count -ne 2){throw 'Mock metadata ambiguo'}
+ $metadataMock=$metadataMocks[-1]
+ if($metadataMock.Extent.EndOffset -ge $mock.Extent.StartOffset){throw 'Ordem dos mocks alterada'}
+ $metadataCode=$metadataMock.Extent.Text
+ if(([regex]::Matches($metadataCode,[regex]::Escape('function Get-Info'))).Count -ne 1){throw 'Nome metadata ambiguo'}
+ $metadataCode=$metadataCode.Replace('function Get-Info','function Get-FixtureInfo')
+ $wrapper=@'
+function Get-Info([string]$Id){
+ $data=Get-FixtureInfo -Id $Id
+ if($data.ok){
+  $fresh=$data.formats[0].Clone()
+  $fresh.id='fresh'
+  $data.formats=@($fresh)+@($data.formats)
+ }
+ return $data
+}
+'@
+ $runner=$runner.Remove($metadataMock.Extent.StartOffset,$metadataMock.Extent.EndOffset-$metadataMock.Extent.StartOffset).Insert($metadataMock.Extent.StartOffset,$metadataCode+[Environment]::NewLine+$wrapper)
+}
 [IO.File]::WriteAllText($scriptPath,$runner,[Text.UTF8Encoding]::new($false))
 $log=Join-Path $case 'search-cli.log'
 & 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File $scriptPath -Force *> $log

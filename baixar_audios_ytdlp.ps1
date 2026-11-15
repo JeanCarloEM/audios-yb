@@ -1235,7 +1235,15 @@ try {
             }
             # Somente usar formatos nativos e o ID de formato retornado para ESTE video.
             $formatQueue = New-Object 'System.Collections.Generic.List[object]'
-            foreach ($form in @($infoCheck.formats)) { $formatQueue.Add($form) }
+            # source-cache-priority-v1: existencia apenas prioriza; validacao integral continua obrigatoria.
+            $presentFormats=New-Object 'System.Collections.Generic.List[object]'
+            $missingFormats=New-Object 'System.Collections.Generic.List[object]'
+            foreach ($form in @($infoCheck.formats)) {
+                $cachedSource=Join-Path (Join-Path (Join-Path $script:Control 'fontes') $videoId) ($form.id+'.'+$form.ext)
+                if([IO.File]::Exists($cachedSource)){$presentFormats.Add($form)}else{$missingFormats.Add($form)}
+            }
+            foreach($form in $presentFormats){$formatQueue.Add($form)}
+            foreach($form in $missingFormats){$formatQueue.Add($form)}
             $refreshed = $false
             $attemptedFormats = [System.Collections.Generic.Dictionary[string,bool]]::new([System.StringComparer]::Ordinal)
             $baseName = if ($ModeloNome -eq 'Musical') {
