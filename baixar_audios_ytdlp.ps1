@@ -24,6 +24,7 @@ param(
     [string]$CookiesNavegador,
     [switch]$Interativo,
     [switch]$NaoInterativo,
+    [switch]$Force,
     [switch]$SomenteAuditarExistentes,
     [switch]$ReavaliarPendentes,
     [ValidateRange(3, 12)][int]$ResultadosPorBusca = 7,
@@ -52,6 +53,12 @@ $script:Layout = Get-ScriptLayout -ScriptPath $PSCommandPath
 $script:Root = $script:Layout.Root
 . (Join-Path $script:Root 'selecao_tecnica.ps1')
 . (Join-Path $script:Root 'selecao_automatica.ps1')
+# force-search-integration-v1
+foreach ($forcedModule in @('src/selecao/selecao_forcada.ps1','src/selecao/prova_forcada.ps1')) {
+ $forcedModulePath=Join-Path $script:Root $forcedModule
+ if(Test-Path -LiteralPath $forcedModulePath -PathType Leaf){. $forcedModulePath}
+ elseif($Force){throw ('Modulo de Force ausente: '+$forcedModule)}
+}
 . (Join-Path $script:Root 'consulta_busca.ps1')
 . (Join-Path $script:Root 'selecao_busca.ps1')
 . (Join-Path $script:Root 'codecs_permitidos.ps1')
@@ -805,6 +812,7 @@ function Export-Reports {
 
 try {
     if ($Interativo -and $NaoInterativo) { throw 'Use apenas um modo: Interativo ou NaoInterativo' }
+    if ($Force -and $Interativo) { throw 'Force e Interativo sao mutuamente exclusivos' }
     $NaoInterativo = -not [bool]$Interativo
     # output-write-preflight-startup-v1: comprova escrita antes de baixar ferramentas.
     . (Join-Path $script:Root 'preflight_diretorios.ps1')
@@ -965,7 +973,7 @@ try {
                     }
                     $reuseSelection = Resolve-PublicationSelectionProof -VideoId $reuseId -Artist $artist -Song $song -Record $reuseVideo -SourceUrl $url
                     $recordSelection = Resolve-PublicationSelectionProof -VideoId $reuseId -Artist $artist -Song $song -Record $rec -SourceUrl $url
-                    if ($null -eq $reuseSelection -or $null -eq $recordSelection -or $reuseSelection.Kind -cnotin @('technical_v2','technical_v3') -or $recordSelection.Kind -cne $reuseSelection.Kind) {
+                    if ($null -eq $reuseSelection -or $null -eq $recordSelection -or $reuseSelection.Kind -cnotin @('technical_v2','technical_v3','technical_v4') -or $recordSelection.Kind -cne $reuseSelection.Kind) {
                         Finalize-Record $rec 'pendente_auditoria' 'Prova tecnica de reuso invalida; arquivo preservado sem recorrer a aprovacao humana'; continue
                     }
                     $reuseEvidence = Test-SourceEvidence -Id $reuseId -FormatId ([string]$reuseVideo.auditoria.origem_formato_id) -Hash ([string]$reuseVideo.auditoria.origem_sha256) -Probe $reuseVideo.auditoria.origem
@@ -1016,7 +1024,7 @@ try {
             # Pendencias de acesso e falhas locais devem ser recuperaveis na reexecucao.
             $preserve = $rec.resultado -in @('nao_identificado', 'indisponivel') -or
             ($rec.resultado -eq 'pendente_auditoria' -and @($rec.candidatos).Count -eq 0)
-            if ($NaoInterativo -and -not $ReavaliarPendentes -and $null -eq $approval -and $preserve) {
+            if ($NaoInterativo -and -not $Force -and -not $ReavaliarPendentes -and $null -eq $approval -and $preserve) {
                 Write-Host "[$order] Estado anterior preservado; use -ReavaliarPendentes para reconsultar."
                 continue
             }
@@ -1049,7 +1057,7 @@ try {
                 if (@($search.items).Count -eq 0) {
                     Finalize-Record $rec 'nao_identificado' 'Busca sem candidatos com titulo e artista coerentes; nenhum resultado escolhido arbitrariamente'; continue
                 }
-                $autoCandidate = Select-AutoCandidate $search.items $artist $song
+                $autoCandidate = if ($Force) { Select-ForcedAudioCandidate -Items @($search.items) -Artist $artist -Song $song } else { Select-AutoCandidate $search.items $artist $song }
                 if ($null -eq $autoCandidate) {
                     $decision = Request-InRunApproval -Order $order -Artist $artist -Song $song -Candidates @($search.items) -NonInteractive:$NaoInterativo
                     if ($null -eq $decision) {
@@ -1064,7 +1072,7 @@ try {
                 }
                 else {
                     $videoId = [string]$autoCandidate.id
-                    $rec.criterio_selecao = 'busca_exata_canal_artista_unica'
+                    $rec.criterio_selecao = if ($Force) { 'busca_forcada_primeiro_coerente' } else { 'busca_exata_canal_artista_unica' }
                 }
             }
             $rec.video_id = $videoId
@@ -1091,7 +1099,7 @@ try {
                         Finalize-Record $rec 'falha' 'Estado existente pertence a outro ID literal de video; arquivo preservado'; continue
                     }
                     $existingDirectSelection = Resolve-PublicationSelectionProof -VideoId $videoId -Artist $artist -Song $song -Record $existingDirectVideo -SourceUrl $url
-                    if ($null -eq $existingDirectSelection -or ($urlInfo.tipo -eq 'video' -and $existingDirectSelection.Kind -cne 'technical_v2') -or ($urlInfo.tipo -eq 'busca' -and $existingDirectSelection.Kind -cne 'technical_v3')) {
+                    if ($null -eq $existingDirectSelection -or ($urlInfo.tipo -eq 'video' -and $existingDirectSelection.Kind -cne 'technical_v2') -or ($urlInfo.tipo -eq 'busca' -and $existingDirectSelection.Kind -cnotin @('technical_v3','technical_v4'))) {
                         Finalize-Record $rec 'pendente_auditoria' 'Prova tecnica do video existente invalida; arquivo preservado sem recorrer a aprovacao humana'; continue
                     }
                     $existingDirectEvidence = Test-SourceEvidence -Id $videoId -FormatId ([string]$existingDirectVideo.auditoria.origem_formato_id) -Hash ([string]$existingDirectVideo.auditoria.origem_sha256) -Probe $existingDirectVideo.auditoria.origem
@@ -1176,17 +1184,17 @@ try {
                 $rec.criterio_selecao = 'url_direta_id_literal'
             }
             if ($newSearchTechnical) {
-                try { $selectionProof = New-AutoSearchAudioSelectionProof -VideoId $videoId -SourceUrl $url -Artist $artist -Song $song -Candidates @($rec.candidatos) -Info (To-Hashtable $infoCheck.info) }
+                try { $selectionProof = if ($Force) { New-ForcedAudioSelectionProof -VideoId $videoId -SourceUrl $url -Artist $artist -Song $song -Candidates @($rec.candidatos) -Info (To-Hashtable $infoCheck.info) } else { New-AutoSearchAudioSelectionProof -VideoId $videoId -SourceUrl $url -Artist $artist -Song $song -Candidates @($rec.candidatos) -Info (To-Hashtable $infoCheck.info) } }
                 catch [ArgumentException] { Finalize-Record $rec 'pendente_auditoria' ('Selecao tecnica de busca invalida: ' + $_.Exception.Message); continue }
                 $selectionField = 'selecao_tecnica'
                 $null = $rec.Remove('aprovacao_musical')
                 $rec.selecao_tecnica = $selectionProof
-                $rec.criterio_selecao = 'busca_exata_canal_artista_unica'
+                $rec.criterio_selecao = if ($Force) { 'busca_forcada_primeiro_coerente' } else { 'busca_exata_canal_artista_unica' }
             }
             if (-not $newDirectTechnical -and -not $newSearchTechnical -and -not (Identity-Matches $infoCheck.info $artist $song)) {
                 Finalize-Record $rec 'nao_identificado' 'Metadados do video nao confirmam artista e titulo; revisar manualmente'; continue
             }
-            if ($null -ne $autoCandidate -and -not (Is-ExactArtistAudio ([string]$infoCheck.info.title) ([string]$infoCheck.info.channel) $artist $song)) {
+            if ($null -ne $autoCandidate -and -not $Force -and -not (Is-ExactArtistAudio ([string]$infoCheck.info.title) ([string]$infoCheck.info.channel) $artist $song)) {
                 Finalize-Record $rec 'pendente_auditoria' 'Metadados completos nao confirmam faixa exata e canal do artista/Topic; revisar manualmente'; continue
             }
             # Somente usar formatos nativos e o ID de formato retornado para ESTE video.

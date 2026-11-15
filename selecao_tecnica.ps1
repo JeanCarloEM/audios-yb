@@ -244,6 +244,13 @@ function Resolve-PublicationSelectionProof {
     # Prova tecnica presente deve ser validada pela versao correspondente.
     if ($hasTechnical) {
         $storedProof = $recordDict['selecao_tecnica']
+        # force-search-integration-v1
+        if ($storedProof -is [Collections.IDictionary] -and ($storedProof['versao'] -is [int] -or $storedProof['versao'] -is [long]) -and $storedProof['versao'] -eq 4) {
+            if (-not (Get-Command Resolve-ForcedAudioSelectionProof -CommandType Function -ErrorAction SilentlyContinue)) { return $null }
+            $result=Resolve-ForcedAudioSelectionProof -VideoId $VideoId -SourceUrl $SourceUrl -Artist $Artist -Song $Song -StoredProof $storedProof
+            if ($null -eq $result) { return $null }
+            return @{Kind='technical_v4';Field='selecao_tecnica';Proof=$result}
+        }
         # Dispatch v3 exige contexto externo; nunca usa fallback humano.
         if ($storedProof -is [Collections.IDictionary] -and ($storedProof['versao'] -is [int] -or $storedProof['versao'] -is [long]) -and $storedProof['versao'] -eq 3) {
             $result = Resolve-AutoSearchAudioSelectionProof -VideoId $VideoId -SourceUrl $SourceUrl -Artist $Artist -Song $Song -StoredProof $storedProof
