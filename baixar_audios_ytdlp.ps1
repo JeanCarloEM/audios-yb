@@ -918,7 +918,7 @@ try {
                 ($urlInfo.tipo -eq 'video' -and [string]$row.Tipo_link -notmatch 'direto')) {
                 Finalize-Record $rec 'falha' 'Tipo_link contradiz a URL real'; continue
             }
-            $approval = Approved $row $approvals
+            $approval = if ($Force) { $null } else { Approved $row $approvals }
             if ($null -ne $approval -and -not $approval.valid) {
                 Finalize-Record $rec 'pendente_auditoria' 'Aprovacao incompleta ou ID invalido: exigidos tres SIM'; continue
             }
@@ -943,7 +943,7 @@ try {
             }
             # Um estado de sucesso so pode ser reutilizado se o arquivo continuar integro.
             if ($rec.resultado -in @('baixado', 'existente') -and $rec.video_id -match '^[a-zA-Z0-9_-]{11}$' -and
-                ($null -eq $approval -or $approval.id -ceq $rec.video_id)) {
+                ($null -eq $approval -or $approval.id -ceq $rec.video_id) -and (-not $Force -or $rec.ContainsKey('selecao_tecnica'))) {
                 $reuseId = [string]$rec.video_id
                 if ($urlInfo.tipo -eq 'video' -and $urlInfo.id -cne $reuseId) {
                     Finalize-Record $rec 'falha' 'Registro anterior nao corresponde ao ID da URL direta'; continue
@@ -1030,6 +1030,7 @@ try {
             }
             $videoId = ''
             $autoCandidate = $null
+            $forcedLegacySelection=$false; $forceLegacyInfo=$null
             if ($approval) {
                 $videoId = $approval.id
                 $rec.criterio_selecao = 'aprovacao_manual'
@@ -1113,7 +1114,35 @@ try {
                     $rec.titulo_video = [string]$existingDirectSelection.Proof.metadados.title
                 }
             }
-            if (-not $newDirectTechnical -and -not $newSearchTechnical -and -not $existingDirectTechnical) {
+            # force-legacy-selection-v1: autorizacao explicita sem atestados humanos.
+            if ($Force -and -not $newDirectTechnical -and -not $newSearchTechnical -and -not $existingDirectTechnical) {
+                $forceStored=$script:State.videos[$videoId]
+                if ([string]$forceStored.auditoria.origem_url -cne $rec.url_video) {
+                    Finalize-Record $rec 'falha' 'Estado legado pertence a outro ID literal; preservado'; continue
+                }
+                if ($script:NetworkSuspended) { Finalize-Record $rec 'pendente_acesso' 'Acesso remoto suspenso'; continue }
+                $forceLegacyInfo=Get-Info $videoId
+                $rec.tentativas=[int]$rec.tentativas+[int]$forceLegacyInfo.run.tentativas
+                if (-not $forceLegacyInfo.ok) {
+                    $forceDiagnostic=[string]$forceLegacyInfo.run.diagnostico
+                    $forceStatus=if($forceDiagnostic -eq 'sem_fonte_admissivel'){'pendente_qualidade'}elseif($forceDiagnostic -in @('http_429','dns','rede_ou_timeout','timeout','http_5xx','confirmacao_anti_bot','autenticacao_ou_controle_de_acesso','acesso_limitado_http_403')){'pendente_acesso'}else{'falha'}
+                    Finalize-Record $rec $forceStatus ($forceDiagnostic+': '+[string]$forceLegacyInfo.run.err); continue
+                }
+                try {
+                    $selectionProof=if($urlInfo.tipo -eq 'video'){
+                        New-DirectAudioSelectionProof -VideoId $videoId -Info (To-Hashtable $forceLegacyInfo.info) -Artist $artist -Song $song
+                    }else{
+                        New-ForcedAudioSelectionProof -VideoId $videoId -SourceUrl $url -Artist $artist -Song $song -Candidates @($rec.candidatos) -Info (To-Hashtable $forceLegacyInfo.info)
+                    }
+                }catch [ArgumentException]{Finalize-Record $rec 'nao_identificado' ('Selecao forcada rejeitada: '+$_.Exception.Message);continue}
+                $forcedLegacySelection=$true
+                $selectionField='selecao_tecnica'
+                $rec.selecao_tecnica=$selectionProof
+                $rec.criterio_selecao=$selectionProof.criterio
+                $rec.titulo_video=[string]$forceLegacyInfo.info.title
+                $null=$rec.Remove('aprovacao_musical')
+            }
+            if (-not $newDirectTechnical -and -not $newSearchTechnical -and -not $existingDirectTechnical -and -not $forcedLegacySelection) {
                 $rawMusicalApproval = if ($approvals.ContainsKey($order)) { $approvals[$order] } else { $null }
                 $storedMusicalProof = $null
                 if ($script:State.videos.ContainsKey($videoId)) {
@@ -1147,13 +1176,18 @@ try {
                 Finalize-Record $rec 'pendente_qualidade' 'Video existente sem arquivo integro; nenhum novo download realizado'; continue
             }
             if ($prev) {
+                if($forcedLegacySelection){
+                    $oldAudit=$script:State.videos[$videoId].auditoria
+                    $currentEvidence=Test-SourceEvidence -Id $videoId -FormatId ([string]$oldAudit.origem_formato_id) -Hash ([string]$oldAudit.origem_sha256) -Probe $oldAudit.origem
+                    if(-not $currentEvidence.ok){Finalize-Record $rec 'pendente_qualidade' ('Procedencia atual nao confirmada: '+$currentEvidence.motivo);continue}
+                }
                 $markerNote = ''
                 if (-not [string]::IsNullOrEmpty($script:MarcadorSolicitado)) {
                     $rec.marcador_reuso = $prev.marcador
                     if ($prev.marcador.status -ceq 'limitacao') { $markerNote = ' | Marcador: ' + $prev.marcador.motivo }
                 }
                 $script:State.videos[$videoId][$selectionField] = $selectionProof
-                if ($existingDirectTechnical) {
+                if ($existingDirectTechnical -or $forcedLegacySelection) {
                     $rec.auditoria = $script:State.videos[$videoId].auditoria
                     $null = $script:State.videos[$videoId].Remove('aprovacao_musical')
                     $null = $rec.auditoria.Remove('aprovacao_musical')
@@ -1165,8 +1199,10 @@ try {
                 Finalize-Record $rec 'existente' ('Arquivo auditado, tamanho e SHA-256 preservados; download dispensado' + $markerNote); continue
             }
             if ($script:NetworkSuspended) { Finalize-Record $rec 'pendente_acesso' 'Acesso remoto suspenso apos limite de acesso ou confirmacao anti-bot'; continue }
-            $infoCheck = Get-Info $videoId
-            $rec.tentativas = [int]$rec.tentativas + [int]$infoCheck.run.tentativas
+            if($null -ne $forceLegacyInfo){$infoCheck=$forceLegacyInfo}else{
+                $infoCheck = Get-Info $videoId
+                $rec.tentativas = [int]$rec.tentativas + [int]$infoCheck.run.tentativas
+            }
             if (-not $infoCheck.ok) {
                 $diag = [string]$infoCheck.run.diagnostico
                 $status = if ($diag -in @('indisponivel', 'restricao_geografica', 'sem_audio_nativo')) { 'indisponivel' }
@@ -1191,7 +1227,7 @@ try {
                 $rec.selecao_tecnica = $selectionProof
                 $rec.criterio_selecao = if ($Force) { 'busca_forcada_primeiro_coerente' } else { 'busca_exata_canal_artista_unica' }
             }
-            if (-not $newDirectTechnical -and -not $newSearchTechnical -and -not (Identity-Matches $infoCheck.info $artist $song)) {
+            if (-not $newDirectTechnical -and -not $newSearchTechnical -and -not $forcedLegacySelection -and -not (Identity-Matches $infoCheck.info $artist $song)) {
                 Finalize-Record $rec 'nao_identificado' 'Metadados do video nao confirmam artista e titulo; revisar manualmente'; continue
             }
             if ($null -ne $autoCandidate -and -not $Force -and -not (Is-ExactArtistAudio ([string]$infoCheck.info.title) ([string]$infoCheck.info.channel) $artist $song)) {
