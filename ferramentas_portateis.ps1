@@ -59,7 +59,7 @@ function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$Bo
     if($null -ne $ffmpegBootstrap){$inventory.tools.FfmpegBootstrap=$ffmpegBootstrap}
     if($BootstrapNode -and $IsWindows){
         $moduleRoot=Split-Path -Parent $MyInvocation.MyCommand.ScriptBlock.File
-        . (Join-Path $moduleRoot 'runtime_node.ps1')
+        . (Join-Path $moduleRoot 'src/ferramentas/node/runtime_node.ps1')
         $cacheRoot=if([string]::IsNullOrWhiteSpace($NodeCacheRoot)){$Root}else{$NodeCacheRoot}
         $runtime=Resolve-NodeRuntime -Root $Root -CacheRoot $cacheRoot
         $inventory.tools.Node=$runtime.target_path

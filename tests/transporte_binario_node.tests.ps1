@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'transporte_binario_node.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/node/transporte_binario_node.ps1')
 # Transporte injetado somente nos testes; nenhum acesso de rede.
 Add-Type -TypeDefinition @'
 using System;

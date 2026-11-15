@@ -1,12 +1,12 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'invocacao_versao_node.ps1')
+. (Join-Path $repo 'src/ferramentas/node/invocacao_versao_node.ps1')
 $script:Checks=0
 function Assert($ok,$why){if(!$ok){throw $why};$script:Checks++}
 function MustFail([scriptblock]$action,[string]$why){$failed=$false;try{$null=& $action}catch{$failed=$true};Assert $failed $why}
 $exe='C:\Program Files\PowerShell\7\pwsh.exe'
-$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'invocacao_versao_node.ps1'),[ref]$t,[ref]$e)
+$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'src/ferramentas/node/invocacao_versao_node.ps1'),[ref]$t,[ref]$e)
 $f=@($a.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Invoke-NodeVersionProcess'},$false))
 $factory='$p = New-Object System.Diagnostics.Process'
 if($e.Count -or $f.Count -ne 1 -or ([regex]::Matches($f[0].Extent.Text,[regex]::Escape($factory))).Count -ne 1){throw 'Process factory ambigua'}

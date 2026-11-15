@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'candidato_node.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/node/candidato_node.ps1')
 $script:Checks=0
 function Assert($ok,$why){if(!$ok){throw $why};$script:Checks++}
 function MustFail([scriptblock]$action,[string]$why){$failed=$false;try{$null=& $action}catch{$failed=$true};Assert $failed $why}

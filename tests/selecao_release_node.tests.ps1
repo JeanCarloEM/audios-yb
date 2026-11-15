@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-$path=Join-Path $root 'selecao_release_node.ps1'
+$path=Join-Path $root 'src/ferramentas/node/selecao_release_node.ps1'
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($path,[ref]$t,[ref]$e)
 if($e.Count -or $a.EndBlock.Statements.Count -ne 1 -or $a.EndBlock.Statements[0] -isnot [Management.Automation.Language.FunctionDefinitionAst]){throw 'Modulo deve conter somente uma funcao'}
 . $path

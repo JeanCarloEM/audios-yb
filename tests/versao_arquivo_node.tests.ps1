@@ -1,6 +1,6 @@
 #requires -Version 7
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'versao_arquivo_node.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/node/versao_arquivo_node.ps1')
 $script:checks=0
 function Assert($ok){if(-not $ok){throw 'Node file version hint mismatch'};$script:checks++}
 # Independent observed PE metadata: PATH Node22.21.0 and downloaded Node26.13.1.

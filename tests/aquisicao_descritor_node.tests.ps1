@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-. (Join-Path $root 'aquisicao_descritor_node.ps1')
+. (Join-Path $root 'src/ferramentas/node/aquisicao_descritor_node.ps1')
 $script:Checks=0
 function Assert($ok,$why){if(!$ok){throw $why};$script:Checks++}
 $script:Calls=[Collections.Generic.List[hashtable]]::new()

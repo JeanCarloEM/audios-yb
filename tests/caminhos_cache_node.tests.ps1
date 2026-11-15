@@ -1,7 +1,7 @@
 #requires -Version 7
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'caminhos_cache_node.ps1')
+. (Join-Path $repo 'src/ferramentas/node/caminhos_cache_node.ps1')
 $script:checks=0
 function Assert($ok){if(-not $ok){throw 'Focused descriptor check failed'};$script:checks++}
 function Reject([scriptblock]$a){$failed=$false;try{$null=& $a}catch{$failed=$true};Assert $failed}

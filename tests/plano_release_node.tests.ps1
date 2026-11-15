@@ -1,9 +1,9 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'plano_release_node.ps1'),[ref]$t,[ref]$e)
+$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'src/ferramentas/node/plano_release_node.ps1'),[ref]$t,[ref]$e)
 if($e.Count -or $a.EndBlock.Statements.Count -ne 1 -or $a.EndBlock.Statements[0] -isnot [Management.Automation.Language.FunctionDefinitionAst]){throw 'Modulo deve conter somente uma funcao'}
-. (Join-Path $root 'plano_release_node.ps1')
+. (Join-Path $root 'src/ferramentas/node/plano_release_node.ps1')
 $manifest=[IO.File]::ReadAllText((Join-Path $root 'tests/fixtures/node-v22.23.0-SHASUMS256.selected.txt'))
 $n=0
 function Assert($ok,$why){if(!$ok){throw $why};$script:n++}

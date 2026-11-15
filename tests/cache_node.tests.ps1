@@ -1,7 +1,7 @@
 #requires -Version 7
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'cache_node.ps1')
+. (Join-Path $repo 'src/ferramentas/node/cache_node.ps1')
 $script:checks=0;$script:calls=0;$script:wrongVersion=$false
 function Assert($ok,[string]$why='Cache read check failed'){if(-not $ok){throw $why};$script:checks++}
 function Reject([scriptblock]$a){$failed=$false;try{$null=& $a}catch{$failed=$true};Assert $failed}

@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'instalacao_node.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/node/instalacao_node.ps1')
 # Transporte injetado somente nos testes; nenhum acesso de rede.
 Add-Type -TypeDefinition @'
 using System;
@@ -146,7 +146,7 @@ try{
  Assert ($h.Seen.Count -eq 0 -and $script:Calls.Count -eq 0 -and [IO.File]::ReadAllText((Join-Path $providedRoot 'node.exe')) -ceq 'abc') 'Sem sobrescrita/rede com descritor preexistente'
 }finally{$h.Dispose()}
 # Colisao da factory antes de qualquer pedido; apenas entropia da funcao atual e substituida.
-$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'candidato_node.ps1'),[ref]$t,[ref]$e)
+$t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'src/ferramentas/node/candidato_node.ps1'),[ref]$t,[ref]$e)
 $f=@($a.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Invoke-NodeCandidateFile'},$false))
 $entropy="[guid]::NewGuid().ToString('N')"
 if($e.Count -or $f.Count -ne 1 -or ([regex]::Matches($f[0].Extent.Text,[regex]::Escape($entropy))).Count -ne 1){throw 'Factory ambigua'}

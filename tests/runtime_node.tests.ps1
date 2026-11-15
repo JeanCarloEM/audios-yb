@@ -1,6 +1,6 @@
 #requires -Version 7
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'runtime_node.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/node/runtime_node.ps1')
 $script:checks=0;$script:calls=0;$script:metadataCalls=0
 function Assert($ok,[string]$why){if(-not $ok){throw $why};$script:checks++}
 function Reject([scriptblock]$action){$failed=$false;try{$null=& $action}catch{$failed=$true};Assert $failed 'Expected rejection'}
