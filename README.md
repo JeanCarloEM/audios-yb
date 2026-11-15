@@ -31,11 +31,17 @@ Validacao Linux realizada em Ubuntu WSL 24.04.1 x86_64, PowerShell 7.6.9 e ferra
 pwsh -NoProfile -File .\baixar_audios_ytdlp.ps1 -Csv .\coletanea_uber_instrumental_candidatas.csv
 ```
 
-Uma unica chamada percorre o processamento possivel sem perguntas por padrao. Ambiguidade ou dados insuficientes geram pendencia, sem escolhas ou atestados fabricados. Para escolher candidatos e confirmar artista/musica, versao e ausencia de vocais durante a mesma chamada, use -Interativo. -NaoInterativo permanece compativel; ambos verdadeiros sao rejeitados antes de criar destino. Nenhum modo pede caminho JSON. Diretos, candidatos exatos e reuso exigem as tres confirmacoes explicitas ou aprovacao musical persistida valida; titulo/canal nao substituem conferência real. Arquivos antigos sem essa aprovacao sao preservados e ficam pendentes. Uma aprovacao valida permite reuso apos verificar integridade, sem novo download.
+O padrao processa o que for possivel sem perguntas. URLs diretas com ID literal e buscas com um unico candidato exato podem usar selecao tecnica, sem confirmacao humana de musica, versao ou vocais. Ambiguidades que exigem escolha permanecem pendentes sem autorizacao explicita.
+
+Para aprovar automaticamente candidatos coerentes e prosseguir com seus downloads na mesma chamada, use `-Force`. Nao exige previa de pendencias, consentimento por item ou `-AprovacoesCsv`. A busca escolhe o primeiro candidato coerente na ordem ja classificada e registra candidatos, criterio, metadados e URL original. Registros antigos podem ser reautorizados, sempre conferindo contexto, procedencia e integridade.
+
+**Nao ha detector de vocais integrado. `-Force` autoriza a escolha; nao comprova identidade musical, versao ou ausencia de vocais.** `-PreferenciaVocal` expressa a preferencia; `nao_verificado` continua significando desconhecido. Nenhuma ausencia de deteccao e convertida em prova de instrumentalidade. O modulo de decisao preserva a rejeicao de uma conclusao incompatível vinculada ao SHA-256 da fonte.
+
+`-Interativo` continua disponivel para escolher e confirmar durante a chamada. `-NaoInterativo` permanece compativel. `-Force` e `-Interativo`, ou `-Interativo` e `-NaoInterativo`, sao mutuamente exclusivos e rejeitados antes de criar o destino. Nenhum modo pede caminho JSON.
 
 O script nao solicita caminho JSON. Sem -EvidenciasJson, descobre manifestos JSON adjacentes ao script e em destino/.controle, sem recursao e ignorando *.exemplo.json e JSON sem campos de evidencia. Valida esquema, documento local e hashes antes de aceitar cada manifesto. Duplicatas identicas sao reunidas; evidencias conflitantes para a mesma fonte sao excluidas. Ausencia ou rejeicao de evidencia preserva a fonte baixada, registra pendente_qualidade e continua o lote, sem inventar procedencia. -EvidenciasJson continua opcional para indicar um manifesto explicitamente; aprovacoes existentes podem usar -AprovacoesCsv.
 
-Mantenha execucao_unica.ps1 e evidencias_fonte.ps1 junto do principal. O padrao e sem perguntas; -Interativo preserva as confirmacoes humanas como opcao explicita. A descoberta de evidencias funciona em ambos os modos. Informacao ausente permanece pendente; nenhum documento de origem e criado automaticamente.
+Mantenha `execucao_unica.ps1`, `evidencias_fonte.ps1` e os demais helpers distribuidos com o principal. Para `-Force` e reuso de suas provas, distribua tambem `src/selecao/selecao_forcada.ps1` e `src/selecao/prova_forcada.ps1`, preservando os diretorios. A descoberta de evidencias funciona em todos os modos; nenhum documento de origem e criado automaticamente. Evidencia tecnica ausente continua gerando pendencia de qualidade, inclusive com `-Force`.
 
 Mantenha yt-dlp.exe compativel junto do script; FFmpeg/ffprobe usam a descoberta nativa descrita acima. Node.js segue o preparo Windows ou a descoberta opcional Unix descritos acima. As ferramentas Windows versionadas sao yt-dlp 2026.10.26 e FFmpeg/ffprobe 9.0.2 (build Gyan, fornecedor indicado em https://ffmpeg.org/download.html). Seus hashes estao em `ferramentas.json`; `yt-dlp.exe` esta no Git convencional e `ffmpeg.exe`/`ffprobe.exe` no Git LFS, conforme `.gitattributes`.
 
@@ -61,7 +67,7 @@ O `.gitignore` exclui `/destino/` (downloads, estado, cache, relatorios e lock d
 
 Somente M4A (AAC/ALAC) e MP3 genuinos podem ser publicados em `destino/`. Fontes comprimidas declaradas ou medidas abaixo de 128 kbps sao rejeitadas. A medicao soma bytes e duracoes dos pacotes de audio, sem contar o tamanho do conteiner como bitrate de audio. Variacao entre pacotes e registrada, sem pressupor que seja prova de VBR ou fidelidade. Fontes realmente sem perdas sao tratadas separadamente; o resultado final tambem exige media medida >=128 kbps, sem padding artificial; um FLAC/ALAC derivado de audio inferior nao recupera qualidade.
 
-Todos os nativos admissiveis precedem remux e transcodificacao. Entre nativos comprimidos, o alvo e o bitrate mais proximo de 128 kbps, sempre por cima. Um nativo de 192/256 kbps nao e recodificado para diminuir tamanho. Sem nativo admissivel, AAC/ALAC/MP3 em outro conteiner usam copia do fluxo quando possivel; outros codecs usam AAC excepcionalmente. A conversao tenta 128 kbps e so sobe para 136/160 se a media medida ficar abaixo do minimo. A fonte original fica preservada no controle. Duracao, canais, amostragem, codec, conteiner, extensao e decodificacao completa sao conferidos antes de publicar.
+Todos os nativos admissiveis precedem remux e transcodificacao. Entre nativos comprimidos, o alvo e o bitrate mais proximo de 128 kbps, sempre por cima. Um nativo de 192/256 kbps nao e recodificado para diminuir tamanho. Sem nativo admissivel, AAC/ALAC/MP3 em outro conteiner usam copia do fluxo quando possivel; outros codecs usam AAC excepcionalmente. A conversao tenta 128 kbps e so sobe para 136/160 se a media medida ficar abaixo do minimo. Em remux/transcodificacao, a fonte permanece no controle; no caminho nativo os mesmos bytes podem ser movidos ao destino final, sem novo download. Duracao, canais, amostragem, codec, conteiner, extensao e decodificacao completa sao conferidos antes de publicar.
 
 ## Evidencia da fonte
 
@@ -79,7 +85,7 @@ pwsh -NoProfile -File .\baixar_audios_ytdlp.ps1 -Csv .\coletanea_uber_instrument
 
 Esse comando audita o estado local sem consultas remotas. Downloads legados sem conformidade comprovada sao preservados em `destino/.controle/legado/`, com hash e historico, e deixam de contar como concluidos. A migracao e idempotente. Com evidencia real, uma execucao normal pode reavaliar as fontes. Mantenha `estado.json` para preservar rastreabilidade e impedir duplicacoes.
 
-Buscas conservam o criterio de identidade por artista/titulo e pendencia diante de ambiguidades. Aprovacoes de artista/versao/vocais usam `-AprovacoesCsv` e nao substituem evidencia tecnica da fonte. `-ReavaliarPendentes` atualiza buscas. Falhas transitorias recebem as tentativas configuradas na mesma execucao. Bloqueios de acesso/anti-bot sao registrados como pendencias; o script nao garante resolver restricoes externas. A politica de execucao Bypass vale apenas para o processo chamado.
+Sem `-Force`, buscas ambiguas conservam a pendencia ou a escolha interativa; aprovacoes humanas validas podem vir de `-AprovacoesCsv`. Com `-Force`, a escolha e autorizada automaticamente sem preencher confirmacoes humanas. A opcao nao dispensa procedencia, codec, bitrate, duracao, decodificacao ou integridade, nem resolve bloqueios de acesso. `-ReavaliarPendentes` atualiza buscas; `-Force` pode tentar a selecao diretamente, sem exigir essa rodada previa. Falhas transitorias usam as tentativas configuradas; acesso/anti-bot e registrado sem prometer contorno. A politica Bypass vale apenas para o processo chamado.
 
 `destino/.controle/relatorio.csv` e `pendencias.csv` refletem o CSV atual; `estado.json` guarda origem, analises, evidencia, conversao, hashes e rejeicoes por formato. Arquivos de trabalho e resultados nao admissiveis ficam fora dos resultados finais.
 
@@ -182,13 +188,27 @@ No Windows/PowerShell 7, tests/relatorios_falha_io.tests.ps1 usa as funcoes e a 
 
 O ensaio usa fixture isolada e nao executa downloads. Nao comprova falha durante uma escrita ja iniciada, atomicidade conjunta dos CSVs, reinicio completo do processo ou outros sistemas.
 
-## A execucao terminou sem baixar
+## Execucao sem perguntas e aprovacao forcada
 
 <!-- no-download-guidance-v1 -->
-Sem -Interativo, o script nao pede escolhas nem confirma musica, versao ou ausencia de vocais. Itens sem aprovacoes validas ficam em pendente_auditoria; isso pode resultar em zero downloads. Para escolher candidatos e confirmar na mesma execucao, execute:
+Para autorizar escolhas automaticamente, sem perguntas nem confirmacoes por item:
+
+```powershell
+pwsh -NoProfile -File ./baixar_audios_ytdlp.ps1 -Force
+```
+
+A aprovacao forcada nao e uma verificacao de vocais. Fonte ausente ou reprovada, evidencia insuficiente e acesso bloqueado continuam impedindo a publicacao. Para escolher e confirmar pessoalmente, use:
 
     pwsh -NoProfile -File ./baixar_audios_ytdlp.ps1 -Interativo
 
-O modo assistido nao preenche aprovacoes sozinho nem garante resolver itens nao_identificado. Esses itens exigem revisar candidatos, consultas ou links; origem e qualidade insuficientes continuam impedindo a publicacao.
+O modo assistido nao preenche aprovacoes sozinho. Candidatos incoerentes ou inexistentes exigem revisar a consulta ou o link; `-Force` nao inventa uma correspondencia. Nenhum dos modos garante superar restricoes externas ou comprovar instrumentalidade.
 
-Revisao direcionada: o ramo real de orientacao, extraido por AST, foi verificado com pendencia nao interativa (aviso presente), modo interativo e ausencia de pendencia (sem aviso). Ensaio somente em memoria, sem download ou alteracao de estado.
+Audios ja presentes em `.controle/fontes/<VideoId>/<Formato>.<ext>` sao reaproveitados antes de chamar o transporte. Registro de ID/formato, tamanho e SHA-256 conserva a rastreabilidade. Hash anterior divergente, arquivo redirecionado, truncamento ou outra falha tecnica preservam o arquivo e impedem sua publicacao. A fonte aprovada segue o processamento/conversao existente; no caminho nativo, os mesmos bytes podem ser movidos ao destino final, sem novo download.
+
+## Estrutura e verificacao do fluxo de selecao
+
+O principal permanece em `./baixar_audios_ytdlp.ps1` para preservar invocacoes e distribuicao. Os helpers legados continuam na raiz; a mudanca nao os move por estetica. O novo contexto de selecao fica em `src/selecao/`: `selecao_forcada.ps1` escolhe candidatos e `prova_forcada.ps1` valida o registro persistido e seu contexto. Testes ficam em `tests/`; documentacao de auditoria fica em `docs/`.
+
+Os testes `selecao_forcada.tests.ps1` e `prova_forcada.tests.ps1` verificam contratos puros. `force_busca_cli.tests.ps1`, `force_legado_cli.tests.ps1`, `reuso_fonte_force_cli.tests.ps1` e `force_contrato_cli.tests.ps1` exercitam o principal com midia/FFmpeg/ffprobe reais e transporte/respostas simulados. O caso vocal injeta apenas no harness uma conclusao sintetica vinculada ao hash; nao instala nem homologa um detector.
+
+Escopo: Windows/PowerShell 7. Nao comprova disponibilidade/procedencia dos videos reais, downloads do CSV completo, nem esta alteracao em Linux/macOS.

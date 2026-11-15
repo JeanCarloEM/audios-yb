@@ -1418,7 +1418,8 @@ finally {
         if ($NaoInterativo -and $counts.ContainsKey('pendente_auditoria') -and $counts['pendente_auditoria'] -gt 0) {
             Write-Host ''
             Write-Host 'PENDENCIAS DE AUDITORIA: os itens abaixo nao foram autorizados para download.'
-            Write-Host 'O modo sem perguntas nao escolhe nem aprova candidatos automaticamente.'
+            Write-Host 'Selecoes tecnicas inequivocas podem prosseguir; candidatos ambiguos exigem autorizacao.'
+            Write-Host ('Para aprovar escolhas sem perguntas: pwsh -NoProfile -File "{0}" -Force (nao comprova ausencia de vocais)' -f $PSCommandPath)
             Write-Host ('Para escolher e confirmar na mesma execucao: pwsh -NoProfile -File "{0}" -Interativo' -f $PSCommandPath)
             Write-Host 'Itens nao_identificado exigem revisar candidatos/consultas ou fornecer links corretos; -Interativo nao garante identifica-los.'
             Write-Host 'As exigencias de evidencia de origem e qualidade continuam valendo.'
