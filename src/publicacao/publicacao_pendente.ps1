@@ -313,10 +313,10 @@ function Invoke-PublicationRecovery {
   if(-not [string]::Equals([string]$persisted[$key],[string]$reference[$key],[StringComparison]::Ordinal)){throw [IO.InvalidDataException]::new('Referencia persistida divergente')}
  }
  # Dependencias puras da prova de busca v3.
- . (Join-Path $PSScriptRoot 'src/selecao/consulta_busca.ps1')
- . (Join-Path $PSScriptRoot 'src/selecao/selecao_automatica.ps1')
- . (Join-Path $PSScriptRoot 'src/selecao/selecao_busca.ps1')
- . (Join-Path $PSScriptRoot 'src/selecao/selecao_tecnica.ps1')
+ . (Join-Path $PSScriptRoot '../selecao/consulta_busca.ps1')
+ . (Join-Path $PSScriptRoot '../selecao/selecao_automatica.ps1')
+ . (Join-Path $PSScriptRoot '../selecao/selecao_busca.ps1')
+ . (Join-Path $PSScriptRoot '../selecao/selecao_tecnica.ps1')
  $path=Join-Path (Join-Path $controlPath 'publicacoes_pendentes') $ReferenceName
  $plan=Get-PublicationRecoveryPlan -Path $path -ExpectedSha256 $reference.sha256 -Control $controlPath -Out $outPath -AllowTechnicalSelection
  $data=$plan.Data
@@ -398,7 +398,7 @@ function Read-PersistedPublicationReference {
 }
 
 # Registra somente intencao existente validada; exige estado inicial salvo e nao move audio.
-# O caller carrega referencia_publicacao.ps1. Validacoes/provas seguem o plano ja existente.
+# O caller carrega src/publicacao/referencia_publicacao.ps1. Validacoes/provas seguem o plano ja existente.
 function Register-PublicationReference {
  [CmdletBinding()]
  param([Parameter(Mandatory)][string]$Path,[Parameter(Mandatory)][string]$ExpectedSha256,
@@ -407,10 +407,10 @@ function Register-PublicationReference {
  if($script:State -isnot [hashtable]){throw [IO.InvalidDataException]::new('Estado invalido')}
  if($script:State.ContainsKey('publicacoes_pendentes') -and $script:State.publicacoes_pendentes -isnot [hashtable]){throw [IO.InvalidDataException]::new('Mapa de referencias invalido')}
  # Dependencias puras da prova de busca v3.
- . (Join-Path $PSScriptRoot 'src/selecao/consulta_busca.ps1')
- . (Join-Path $PSScriptRoot 'src/selecao/selecao_automatica.ps1')
- . (Join-Path $PSScriptRoot 'src/selecao/selecao_busca.ps1')
- . (Join-Path $PSScriptRoot 'src/selecao/selecao_tecnica.ps1')
+ . (Join-Path $PSScriptRoot '../selecao/consulta_busca.ps1')
+ . (Join-Path $PSScriptRoot '../selecao/selecao_automatica.ps1')
+ . (Join-Path $PSScriptRoot '../selecao/selecao_busca.ps1')
+ . (Join-Path $PSScriptRoot '../selecao/selecao_tecnica.ps1')
  $plan=Get-PublicationRecoveryPlan -Path $Path -ExpectedSha256 $ExpectedSha256 -Control $Control -Out $Out -AllowTechnicalSelection
  $reference=New-PublicationReference -VideoId $plan.Data.video_id -RecordKey $plan.Data.registro.chave -IntentSha256 $ExpectedSha256
  if($script:State.ContainsKey('publicacoes_pendentes') -and $script:State.publicacoes_pendentes.ContainsKey($reference.arquivo)){throw [InvalidOperationException]::new('Referencia existente preservada')}

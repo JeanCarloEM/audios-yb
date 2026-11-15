@@ -1,7 +1,7 @@
 ﻿#requires -Version 7.0
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
-. (Join-Path (Split-Path $PSScriptRoot -Parent) 'execucao_unica.ps1')
+. (Join-Path (Split-Path $PSScriptRoot -Parent) 'src/aplicacao/execucao_unica.ps1')
 function Assert($Condition,[string]$Reason){if(-not $Condition){throw $Reason}}
 $id='TestVideo01'; $artist='AC/DC DJ'; $song='iTunes - ação'
 $raw=@{VideoId=$id;ArtistaMusicaConferidos='SIM';VersaoConferida='SIM';SemVocaisConferido='SIM'}

@@ -18,4 +18,6 @@ A definição de `Test-FinalAudio` foi comparada entre essa referência e o cód
 
 Quatro testes de marcador também não carregam `Invoke-Ytdlp`. Três testes CLI legados esperam publicação de MP3 e chegam à recusa técnica do formato. Esses resultados são registrados como limitações de validação, sem remover assertivas ou modificar o núcleo para satisfazê-los.
 
+Na unidade de execução/integridade/publicação, 28 de 30 testes passaram, incluindo os quatro cenários Force, bootstrap, cache offline, CLI AAC e recuperação V3. `intencao_registro_plano` e `intencao_retomada_lote` continuam falhando com fixtures MP3 legadas; o primeiro não carrega `Test-AllowedAudioCodec`. Esses dois resultados não são registrados como aprovação.
+
 As provas usam Windows/PowerShell 7, mídia sintética, FFmpeg/ffprobe reais e transporte remoto simulado. Não certificam outros sistemas nem disponibilidade de serviços externos.

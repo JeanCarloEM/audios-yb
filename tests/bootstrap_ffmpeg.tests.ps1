@@ -4,7 +4,8 @@ $repo=Split-Path -Parent $PSScriptRoot
 $work=Join-Path $PSScriptRoot ('.runtime-ffmpeg-bootstrap-['+[guid]::NewGuid().ToString('N')+']')
 $moduleRoot=Join-Path $work 'module';$external=Join-Path $work 'external'
 [void][IO.Directory]::CreateDirectory($moduleRoot);[void][IO.Directory]::CreateDirectory($external)
-[IO.File]::Copy((Join-Path $repo 'ferramentas_portateis.ps1'),(Join-Path $moduleRoot 'ferramentas_portateis.ps1'))
+[void][IO.Directory]::CreateDirectory((Join-Path $moduleRoot 'src/ferramentas'))
+[IO.File]::Copy((Join-Path $repo 'src/ferramentas/ferramentas_portateis.ps1'),(Join-Path $moduleRoot 'src/ferramentas/ferramentas_portateis.ps1'))
 $fake=@'
 function Install-MissingFfmpegTools {
  param($RootDirectory,$Architecture,$Invoker,$RequestedTools)
@@ -21,7 +22,7 @@ function Install-MissingFfmpegTools {
 $fixtureInstaller=Join-Path $moduleRoot 'src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1'
 [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($fixtureInstaller))
 [IO.File]::WriteAllText($fixtureInstaller,$fake)
-. (Join-Path $moduleRoot 'ferramentas_portateis.ps1')
+. (Join-Path $moduleRoot 'src/ferramentas/ferramentas_portateis.ps1')
 $checks=0;$cases=[Collections.Generic.List[string]]::new();$script:resolverPath=@{}
 function Assert($ok,$why){if(!$ok){throw $why};$script:checks++}
 function MustFail([scriptblock]$action){$failed=$false;try{$null=& $action}catch{$failed=$true};Assert $failed 'Operação deveria falhar'}
@@ -57,7 +58,7 @@ try{
  Assert ($global:FfmpegResolverProbe.Calls.Count -eq 1) 'Recibo sem arquivo não basta'
 }finally{
  foreach($path in $cases){foreach($name in @('yt-dlp.exe','ffmpeg.exe','ffprobe.exe')){$file=Join-Path $path $name;if([IO.File]::Exists($file)){[IO.File]::Delete($file)}};[IO.Directory]::Delete($path,$false)}
- foreach($name in @('ferramentas_portateis.ps1','src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1')){$file=Join-Path $moduleRoot $name;if([IO.File]::Exists($file)){[IO.File]::Delete($file)}}
+ foreach($name in @('src/ferramentas/ferramentas_portateis.ps1','src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1')){$file=Join-Path $moduleRoot $name;if([IO.File]::Exists($file)){[IO.File]::Delete($file)}}
  $file=Join-Path $external 'ffprobe.exe';if([IO.File]::Exists($file)){[IO.File]::Delete($file)}
  # Remover somente os diretorios vazios criados por esta fixture, de dentro para fora.
  foreach($relativeDirectory in @('src/ferramentas/ffmpeg/instalacao','src/ferramentas/ffmpeg','src/ferramentas','src')){

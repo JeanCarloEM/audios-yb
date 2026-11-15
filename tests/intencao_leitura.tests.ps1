@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1.0
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'publicacao_pendente.ps1')
+. (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
 # Documentos sinteticos: nao existe audio/prova humana validada nesta fixture.
 $work=Join-Path $PSScriptRoot ('.runtime-intencao-leitura-'+[guid]::NewGuid().ToString('N'))
 $null=New-Item -ItemType Directory -Path $work

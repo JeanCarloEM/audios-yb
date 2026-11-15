@@ -5,7 +5,7 @@ $a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'baixar_a
 if($e.Count){throw 'Sintaxe principal'}
 $f=@($a.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Invoke-Ytdlp'},$true))
 . ([scriptblock]::Create($f[0].Extent.Text))
-$module=Join-Path $repo 'ferramentas_portateis.ps1'
+$module=Join-Path $repo 'src/ferramentas/ferramentas_portateis.ps1'
 [void][Management.Automation.Language.Parser]::ParseFile($module,[ref]$t,[ref]$e)
 if($e.Count){throw ($e|Out-String)}
 . $module

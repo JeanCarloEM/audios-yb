@@ -3,7 +3,8 @@ $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $work=Join-Path $PSScriptRoot ('.runtime-ytdlp-bootstrap-'+[guid]::NewGuid().ToString('N'))
 $moduleRoot=Join-Path $work 'module';[void][IO.Directory]::CreateDirectory($moduleRoot)
-[IO.File]::Copy((Join-Path $repo 'ferramentas_portateis.ps1'),(Join-Path $moduleRoot 'ferramentas_portateis.ps1'))
+[void][IO.Directory]::CreateDirectory((Join-Path $moduleRoot 'src/ferramentas'))
+[IO.File]::Copy((Join-Path $repo 'src/ferramentas/ferramentas_portateis.ps1'),(Join-Path $moduleRoot 'src/ferramentas/ferramentas_portateis.ps1'))
 $fake=@'
 function Install-YtdlpDependency([string]$Root){
  $global:YtdlpBootstrapProbe.Calls+=,$Root
@@ -27,7 +28,7 @@ $nodeFake=[string]::Join([Environment]::NewLine,@(
  '}'
 ))
 [IO.File]::WriteAllText($nodeFixture,$nodeFake)
-. (Join-Path $moduleRoot 'ferramentas_portateis.ps1')
+. (Join-Path $moduleRoot 'src/ferramentas/ferramentas_portateis.ps1')
 $script:Checks=0
 function Assert($Ok,[string]$Why){if(-not $Ok){throw $Why};$script:Checks++}
 function MustFail([scriptblock]$Call,[string]$Why){$failed=$false;try{$null=& $Call}catch{$failed=$true};Assert $failed $Why}

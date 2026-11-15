@@ -45,5 +45,5 @@ foreach($fixture in @($f,$b1,$b2,$b3)){
  if((Get-FileHash -LiteralPath $fixture.Ready).Hash.ToLowerInvariant() -cne $sourceHash -or (Test-Path -LiteralPath $fixture.Target) -or (Test-Path -LiteralPath (Join-Path $fixture.Args.Control 'estado.json'))){throw 'Plano teve efeitos'}
 }
 $proofPath=Join-Path $work 'prova-tecnica.json'
-@{helper_sha256=(Get-FileHash publicacao_pendente.ps1).Hash;checks=@('legacy_harness','default_gate','technical_contract','copy_no_flags','legacy_contract','invalid_version_no_fallback','literal_id_no_fallback','field_case_no_fallback','source_evidence','external_hash','no_effects');scope='plano opt-in; sem consumidor/CLI/rede/publicacao'}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $proofPath -Encoding utf8
+@{helper_sha256=(Get-FileHash src/publicacao/publicacao_pendente.ps1).Hash;checks=@('legacy_harness','default_gate','technical_contract','copy_no_flags','legacy_contract','invalid_version_no_fallback','literal_id_no_fallback','field_case_no_fallback','source_evidence','external_hash','no_effects');scope='plano opt-in; sem consumidor/CLI/rede/publicacao'}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $proofPath -Encoding utf8
 'RECOVERY_PLAN_TECHNICAL_PASS criterios11; '+$proofPath

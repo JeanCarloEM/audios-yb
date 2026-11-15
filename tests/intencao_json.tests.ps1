@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1.0
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'publicacao_pendente.ps1')
+. (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
 $iso='2026-11-06T12:00:00.0000000Z'
 $json='{"title":"2026-11-06T12:00:00.0000000Z","day":"2026-11-06","offset":"2026-11-06T12:00:00+01:00","empty":[],"one":[1],"nested":[["x"],[]],"nothing":null,"no":false,"yes":true,"artist":"AC/DC","Artist":"DJ","unicode":"Colet\u00e2nea","nul":"A\u0000B","fraction":1.25,"max":9223372036854775807}'
 $data=ConvertFrom-PublicationJson -Json $json

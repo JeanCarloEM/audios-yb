@@ -6,7 +6,7 @@ if($V3Only){
  # Reutiliza somente setup e New-RecoveryFixture, sem repetir testes aprovados.
  $fixtureScriptsRoot=$PSScriptRoot
  $harness=Join-Path $fixtureScriptsRoot 'intencao_reconciliacao.tests.ps1'
- if((Get-FileHash $harness).Hash -cne '505A1CC6312E9A2712C52D5B9B2AD9430E0C07DF80F95C983FC5080D705E066A'){throw 'Harness alterado'}
+ if((Get-FileHash $harness).Hash -cne '98A8639C1B1ABE14311051D83EE363E19D2C0F465E00042CF68D3645B9211C16'){throw 'Harness alterado'}
  $text=[IO.File]::ReadAllText($harness)
  $ht=$null;$he=$null;$ha=[Management.Automation.Language.Parser]::ParseFile($harness,[ref]$ht,[ref]$he)
  $block=@($ha.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.TryStatementAst] -and $_.Extent.Text.Contains("New-RecoveryFixture -Name 'not-persisted'")})
@@ -17,9 +17,9 @@ if($V3Only){
  . (Join-Path $PSScriptRoot 'intencao_recuperacao_tecnica.tests.ps1')
 }
 # Dependencia contratual do caller para Register-PublicationReference.
-. (Join-Path $repo 'referencia_publicacao.ps1')
+. (Join-Path $repo 'src/publicacao/referencia_publicacao.ps1')
 # Fixture literal independente ja aceita no teste do plano; nao executar essa suite.
-if((Get-FileHash (Join-Path $PSScriptRoot 'plano_selecao_busca.tests.ps1')).Hash -cne '6E4F4826ABCE29E08737F771119CE48E7ED7FA87F436BB652007771CBCD91B2A'){throw 'Origem da fixture alterada'}
+if((Get-FileHash (Join-Path $PSScriptRoot 'plano_selecao_busca.tests.ps1')).Hash -cne 'FC184E1CDF358B486D00DF5D7782F311AC9CFACDAD23657AECD386B0224717A8'){throw 'Origem da fixture alterada'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'plano_selecao_busca.tests.ps1'),[ref]$t,[ref]$e)
 foreach($name in @('searchUrl','searchProof')){
  $x=@($a.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq $name})
@@ -99,6 +99,6 @@ try{
  $null=Assert-SearchState $f;$n++
  if((Get-FileHash $source).Hash.ToLowerInvariant() -cne $sourceHash){throw 'Fonte alterada'};$n++
  $proofPath=Join-Path $work 'prova-recuperacao-busca.json'
- @{criteria=$n;helper_sha256=(Get-FileHash (Join-Path $repo 'publicacao_pendente.ps1')).Hash;scope='Register/Invoke v3 com AAC real; nao CLI/busca remota';windows_save_failure=$IsWindows}|ConvertTo-Json|Set-Content -LiteralPath $proofPath -Encoding utf8
+ @{criteria=$n;helper_sha256=(Get-FileHash (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')).Hash;scope='Register/Invoke v3 com AAC real; nao CLI/busca remota';windows_save_failure=$IsWindows}|ConvertTo-Json|Set-Content -LiteralPath $proofPath -Encoding utf8
  'RECOVERY_SEARCH_PASS criterios'+$n+'; '+$proofPath
 }finally{if($null -ne $script:Lock){$script:Lock.Dispose();$script:Lock=$null}}

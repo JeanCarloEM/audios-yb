@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1.0
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'publicacao_pendente.ps1')
+. (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
 # Fixture de QUATRO BYTES, nao audio admissivel. Persistir dados nao certifica qualidade.
 $work=Join-Path $PSScriptRoot ('.runtime-intencao-persistencia-'+[guid]::NewGuid().ToString('N'))
 $out=Join-Path $work 'out'

@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $harness=Join-Path $repo 'tests/execucao_unica.tests.ps1'
-if((Get-FileHash -LiteralPath $harness).Hash -cne '3B07588A2A7BDEDACD4217C2CCC21A6A0C1D26BA63C003C3DADACF60724BF11C'){throw 'Harness mudou: revisar adaptacao'}
+if((Get-FileHash -LiteralPath $harness).Hash -cne '94CA0BDD24FC3C5B755AA93F0FC156262DEC10F9D30FE01A876EB1B31EDEA538'){throw 'Harness mudou: revisar adaptacao'}
 $source=[IO.File]::ReadAllText($harness)
 function Replace-UniqueMarkerTest([string]$Text,[string]$Old,[string]$New){
  if($Text.IndexOf($Old,[StringComparison]::Ordinal) -lt 0 -or $Text.IndexOf($Old,[StringComparison]::Ordinal) -ne $Text.LastIndexOf($Old,[StringComparison]::Ordinal)){throw 'Ancora de teste ausente/ambigua'}
@@ -15,7 +15,7 @@ $expectedMarker='Minha colet'+[char]0x00E2+'nea'
 . (Join-Path $repo 'tests/processo_capturado.ps1')
 '@
 $source=Replace-UniqueMarkerTest $source $repoLine $injectedRoot
-$source=Replace-UniqueMarkerTest $source "'referencia_publicacao.ps1'))" "'referencia_publicacao.ps1','src/audio/editorial/editorial_audio.ps1'))"
+$source=Replace-UniqueMarkerTest $source "'src/publicacao/referencia_publicacao.ps1'))" "'src/publicacao/referencia_publicacao.ps1','src/audio/editorial/editorial_audio.ps1'))"
 $oldCall='else{ & $scriptPath -NaoInterativo:($mode -eq '+ "'nao_interativo'"+') -Interativo:($mode -ne '+ "'nao_interativo'"+') }'
 $newCall=$oldCall.Replace(') }',') -Marcador $cliMarker }')
 $source=Replace-UniqueMarkerTest $source $oldCall $newCall

@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-foreach($file in @('src/selecao/consulta_busca.ps1','src/selecao/selecao_automatica.ps1','src/selecao/selecao_busca.ps1','src/selecao/selecao_tecnica.ps1','execucao_unica.ps1')){. (Join-Path $repo $file)}
+foreach($file in @('src/selecao/consulta_busca.ps1','src/selecao/selecao_automatica.ps1','src/selecao/selecao_busca.ps1','src/selecao/selecao_tecnica.ps1','src/aplicacao/execucao_unica.ps1')){. (Join-Path $repo $file)}
 # Origem independente: contrato literal revisado da suite v3; nao executar a suite.
 $fixturePath=Join-Path $PSScriptRoot 'selecao_busca_releitura.tests.ps1'
 if((Get-FileHash $fixturePath).Hash -cne '0F72451C44CA040E9FA0B2EEF6C86D9A0D46AF10C7CA85DC170FC91198768D45'){throw 'Origem da fixture alterada'}

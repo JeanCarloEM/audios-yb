@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $repo=Split-Path $PSScriptRoot -Parent
-. (Join-Path $repo 'evidencias_fonte.ps1')
+. (Join-Path $repo 'src/integridade/evidencias_fonte.ps1')
 $base=Join-Path $PSScriptRoot ('.runtime-evidencias-'+[guid]::NewGuid().ToString('N'))
 $root=Join-Path $base 'raiz espaço ação'
 $control=Join-Path $root 'destino/.controle'

@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $harness=Join-Path $repo 'tests/execucao_unica.tests.ps1'
-if((Get-FileHash -LiteralPath $harness).Hash -cne '3B07588A2A7BDEDACD4217C2CCC21A6A0C1D26BA63C003C3DADACF60724BF11C'){throw 'Harness mudou: revisar adaptacao ISO'}
+if((Get-FileHash -LiteralPath $harness).Hash -cne '94CA0BDD24FC3C5B755AA93F0FC156262DEC10F9D30FE01A876EB1B31EDEA538'){throw 'Harness mudou: revisar adaptacao ISO'}
 $source=[IO.File]::ReadAllText($harness)
 $rootLine='$repo=Split-Path $PSScriptRoot -Parent'
 if(([regex]::Matches($source,[regex]::Escape($rootLine))).Count -ne 1){throw 'Raiz do harness ambigua'}

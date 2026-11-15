@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $producer=Join-Path $repo 'tests/publicacao_produtor_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $producer).Hash -cne '74BC726EA1D951D63D9D949BD99797B722C795AD55B33B2946DAE6D427BCD39B'){throw 'Produtor de teste mudou'}
+if((Get-FileHash -LiteralPath $producer).Hash -cne 'DADC9B1BCC9A7A3E4F77F9C81B44813828BAF8BF3F18B67483DA0916AC26CFD6'){throw 'Produtor de teste mudou'}
 $driver=[IO.File]::ReadAllText($producer)
 function Replace-MetadataLiteral([string]$Text,[string]$Before,[string]$After){
  if([regex]::Matches($Text,[regex]::Escape($Before)).Count -ne 1){throw ('Ancora metadata nao unica: '+$Before)}

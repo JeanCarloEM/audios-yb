@@ -6,8 +6,8 @@ $repo='D:\trampo\audios-yb'
 $script:Root=$repo;$script:Exe=Join-Path $repo 'yt-dlp.exe'
 $script:Ffmpeg=Join-Path $repo 'ffmpeg.exe';$script:Ffprobe=Join-Path $repo 'ffprobe.exe'
 $script:Policy='fidelidade-128-v1';$script:Utf8=[Text.UTF8Encoding]::new($false);$script:Lock=$null
-. (Join-Path $repo 'execucao_unica.ps1')
-. (Join-Path $repo 'publicacao_pendente.ps1')
+. (Join-Path $repo 'src/aplicacao/execucao_unica.ps1')
+. (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
 $tokens=$null;$errors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'baixar_audios_ytdlp.ps1'),[ref]$tokens,[ref]$errors)
 if($errors.Count){throw 'Sintaxe de producao invalida'}

@@ -1,11 +1,12 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-$module=Join-Path $repo 'ferramentas_portateis.ps1'
+$module=Join-Path $repo 'src/ferramentas/ferramentas_portateis.ps1'
 . $module
 $work=Join-Path $PSScriptRoot ('.runtime-inventory-resolver-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
-$copy=Join-Path $work 'ferramentas_portateis.ps1'
+$copy=Join-Path $work 'src/ferramentas/ferramentas_portateis.ps1'
+[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($copy))
 [IO.File]::Copy($module,$copy)
 $ps=[PowerShell]::Create()
 try{

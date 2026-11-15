@@ -2,8 +2,8 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'ferramentas_portateis.ps1')
-. (Join-Path $repo 'inventario_ferramentas.ps1')
+. (Join-Path $repo 'src/ferramentas/ferramentas_portateis.ps1')
+. (Join-Path $repo 'src/ferramentas/inventario_ferramentas.ps1')
 $work=Join-Path $PSScriptRoot ('.runtime-inventory-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $script:Apps=@{};$script:Lookups=@();$script:Checks=0

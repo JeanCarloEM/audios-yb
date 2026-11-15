@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $repo=Split-Path $PSScriptRoot -Parent
-. (Join-Path $repo 'evidencias_fonte.ps1')
+. (Join-Path $repo 'src/integridade/evidencias_fonte.ps1')
 $script:Root=Join-Path $PSScriptRoot ('.runtime-evidence-contract-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($script:Root)
 function Resolve-Input([string]$Path){

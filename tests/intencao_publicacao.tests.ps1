@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1.0
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'publicacao_pendente.ps1')
+. (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
 # Bytes abaixo NAO sao audio real. Testamos somente snapshot de dados/identidade/I/O por leitura.
 $work=Join-Path $PSScriptRoot ('.runtime-intencao-'+[guid]::NewGuid().ToString('N'))
 $out=Join-Path $work 'out'

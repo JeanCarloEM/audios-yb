@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $harness=Join-Path $repo 'tests/execucao_unica.tests.ps1'
-if((Get-FileHash -LiteralPath $harness).Hash -cne '3B07588A2A7BDEDACD4217C2CCC21A6A0C1D26BA63C003C3DADACF60724BF11C'){throw 'Harness mudou: revisar produtor'}
+if((Get-FileHash -LiteralPath $harness).Hash -cne '94CA0BDD24FC3C5B755AA93F0FC156262DEC10F9D30FE01A876EB1B31EDEA538'){throw 'Harness mudou: revisar produtor'}
 $source=[IO.File]::ReadAllText($harness)
 function Replace-ProducerTestLiteral([string]$Text,[string]$Before,[string]$After){
  if(([regex]::Matches($Text,[regex]::Escape($Before))).Count -ne 1){throw 'Ancora do teste de produtor ausente/ambigua'}
@@ -42,7 +42,7 @@ $newStatus='  if($publicationFaultRequested){if($record.resultado -ne ''pendente
 $source=Replace-ProducerTestLiteral $source $statusCheck $newStatus
 $hook=@'
  if($mode -ne 'direto_interativo'){throw 'Modo inesperado no teste de produtor'}
- . (Join-Path $repo 'publicacao_pendente.ps1')
+ . (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
  $statePath=Join-Path $dest '.controle/estado.json'
  $produced=ConvertFrom-PublicationJson -Json ([IO.File]::ReadAllText($statePath))
  $control=Join-Path $dest '.controle'

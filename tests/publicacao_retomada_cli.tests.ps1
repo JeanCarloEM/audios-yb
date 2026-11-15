@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $harness=Join-Path $repo 'tests/execucao_unica.tests.ps1'
-if((Get-FileHash -LiteralPath $harness).Hash -cne '3B07588A2A7BDEDACD4217C2CCC21A6A0C1D26BA63C003C3DADACF60724BF11C'){throw 'Harness mudou: revisar integracao de retomada'}
+if((Get-FileHash -LiteralPath $harness).Hash -cne '94CA0BDD24FC3C5B755AA93F0FC156262DEC10F9D30FE01A876EB1B31EDEA538'){throw 'Harness mudou: revisar integracao de retomada'}
 $source=[IO.File]::ReadAllText($harness)
 function Replace-StartupTestLiteral([string]$Text,[string]$Before,[string]$After){
  if(([regex]::Matches($Text,[regex]::Escape($Before))).Count -ne 1){throw 'Ancora do teste ausente/ambigua'}
@@ -11,8 +11,8 @@ function Replace-StartupTestLiteral([string]$Text,[string]$Before,[string]$After
 $source=Replace-StartupTestLiteral $source '$repo=Split-Path $PSScriptRoot -Parent' ('$repo='+"'"+$repo.Replace("'","''")+"'")
 $hook=@'
  if($mode -ne 'direto_interativo'){throw 'Modo de integracao inesperado'}
- . (Join-Path $repo 'publicacao_pendente.ps1')
- . (Join-Path $repo 'referencia_publicacao.ps1')
+ . (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
+ . (Join-Path $repo 'src/publicacao/referencia_publicacao.ps1')
  $saveDefinitions=@($ast.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Save-State'},$true))
  if($saveDefinitions.Count -ne 1){throw 'Gravador de estado ambiguo'}
  . ([scriptblock]::Create($saveDefinitions[0].Extent.Text))

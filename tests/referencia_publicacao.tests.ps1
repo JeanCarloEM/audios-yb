@@ -3,7 +3,7 @@ param(
     [string]$TestDir = $PSScriptRoot
 )
 
-$scriptPath = Join-Path $TestDir "..\referencia_publicacao.ps1" -Resolve
+$scriptPath = Join-Path $TestDir "..\src/publicacao/referencia_publicacao.ps1" -Resolve
 . $scriptPath
 
 $nodeExe = "C:\Program Files\nodejs\node.exe"

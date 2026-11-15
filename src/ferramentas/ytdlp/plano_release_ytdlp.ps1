@@ -1,5 +1,5 @@
 #requires -Version 7.0
-. (Join-Path $PSScriptRoot '../../../manifesto_sha256.ps1')
+. (Join-Path $PSScriptRoot '../../../src/integridade/manifesto_sha256.ps1')
 # Plano calculado; nao comprova transporte, assinatura, autenticidade ou instalacao.
 function New-YtdlpReleasePlan {
     [CmdletBinding()]

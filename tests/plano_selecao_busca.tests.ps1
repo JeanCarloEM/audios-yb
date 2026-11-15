@@ -49,5 +49,5 @@ foreach($x in $fixtures){
 }
 $n++
 $proofPath=Join-Path $work 'prova-busca.json'
-@{criteria=$n;helper_sha256=(Get-FileHash (Join-Path $repo 'publicacao_pendente.ps1')).Hash;scope='plano v3 opt-in com AAC real; sem consumidor/retomada/CLI/rede';legacy_regression='intencao_plano_tecnico.tests.ps1'}|ConvertTo-Json|Set-Content -LiteralPath $proofPath -Encoding utf8
+@{criteria=$n;helper_sha256=(Get-FileHash (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')).Hash;scope='plano v3 opt-in com AAC real; sem consumidor/retomada/CLI/rede';legacy_regression='intencao_plano_tecnico.tests.ps1'}|ConvertTo-Json|Set-Content -LiteralPath $proofPath -Encoding utf8
 'RECOVERY_PLAN_SEARCH_PASS criterios'+$n+'; '+$proofPath

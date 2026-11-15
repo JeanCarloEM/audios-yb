@@ -5,8 +5,8 @@ $repo=Split-Path -Parent $PSScriptRoot
 $script:Root=$repo;$script:Exe=Join-Path $repo 'yt-dlp.exe'
 $script:Ffmpeg=Join-Path $repo 'ffmpeg.exe';$script:Ffprobe=Join-Path $repo 'ffprobe.exe'
 $script:Policy='fidelidade-128-v1';$script:Utf8=[Text.UTF8Encoding]::new($false);$script:Lock=$null
-. (Join-Path $repo 'execucao_unica.ps1')
-. (Join-Path $repo 'publicacao_pendente.ps1')
+. (Join-Path $repo 'src/aplicacao/execucao_unica.ps1')
+. (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
 $tokens=$null;$errors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'baixar_audios_ytdlp.ps1'),[ref]$tokens,[ref]$errors)
 if($errors.Count){throw 'Sintaxe de producao invalida'}
@@ -48,7 +48,7 @@ function New-RecoveryFixture([string]$Name,[bool]$Persist=$true){
  return @{Name=$name;Ready=$ready;Target=$target;Intent=$saved.Path;IntentHash=$saved.Sha256}
 }
 
-. (Join-Path $repo 'referencia_publicacao.ps1')
+. (Join-Path $repo 'src/publicacao/referencia_publicacao.ps1')
 # Reusa somente preparacao da fixture existente; identidade/procedencia sao declaracoes sinteticas.
 # Nenhum teste antigo e executado. O arquivo MP3 da fixture e real; nao ha transporte remoto.
 $blockedState=$null

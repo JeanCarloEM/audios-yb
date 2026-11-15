@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'manifesto_sha256.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/integridade/manifesto_sha256.ps1')
 $script:Checks=0
 function Assert($Ok,[string]$Why){if(-not $Ok){throw $Why};$script:Checks++}
 function MustFail($Text,$Name,[string]$Why){

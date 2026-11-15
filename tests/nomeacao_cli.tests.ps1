@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $repo=Split-Path -Parent $PSScriptRoot
 $producer=Join-Path $repo 'tests/publicacao_produtor_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $producer -Algorithm SHA256).Hash -cne '74BC726EA1D951D63D9D949BD99797B722C795AD55B33B2946DAE6D427BCD39B'){throw 'Template produtor mudou'}
+if((Get-FileHash -LiteralPath $producer -Algorithm SHA256).Hash -cne 'DADC9B1BCC9A7A3E4F77F9C81B44813828BAF8BF3F18B67483DA0916AC26CFD6'){throw 'Template produtor mudou'}
 function Quote-NamingLiteral([string]$Text){return "'"+$Text.Replace("'","''")+"'"}
 function Replace-NamingLiteral([string]$Text,[string]$Before,[string]$After){
  if(([regex]::Matches($Text,[regex]::Escape($Before))).Count -ne 1){throw ('Ancora de nomeacao ausente/ambigua: '+$Before)}
@@ -23,8 +23,8 @@ $cloneText=Replace-NamingLiteral $cloneText '$repo=Split-Path -Parent $PSScriptR
 $cloneText=Replace-NamingLiteral $cloneText '$work=Join-Path $PSScriptRoot (''.runtime-producer-cli-''+[guid]::NewGuid().ToString(''N''))' '$work=Join-Path (Join-Path $repo ''tests'') (''.runtime-producer-cli-''+[guid]::NewGuid().ToString(''N''))'
 $flag='$publicationFaultRequested=($env:AUDIOS_YB_PUBLICATION_TEST_MODE -eq ''fault'')'
 $definitions='$namingCase=ConvertFrom-Json -AsHashtable -InputObject '+(Quote-NamingLiteral ($namingCase|ConvertTo-Json -Compress -Depth 6))+[Environment]::NewLine+'$namingArgs=$namingCase.Args'
-$oldCopy='''referencia_publicacao.ps1''))'
-$newCopy='''referencia_publicacao.ps1'',''src/audio/nomeacao/nomeacao_editorial.ps1'',''src/audio/nomeacao/mapeamento_nomeacao.ps1''))'
+$oldCopy='''src/publicacao/referencia_publicacao.ps1''))'
+$newCopy='''src/publicacao/referencia_publicacao.ps1'',''src/audio/nomeacao/nomeacao_editorial.ps1'',''src/audio/nomeacao/mapeamento_nomeacao.ps1''))'
 $oldCall='  else{ & $scriptPath -NaoInterativo:($mode -eq ''nao_interativo'') -Interativo:($mode -ne ''nao_interativo'') }'
 $newCall='  else{ & $scriptPath -NaoInterativo:($mode -eq ''nao_interativo'') -Interativo:($mode -ne ''nao_interativo'') @namingArgs }'
 $injections=@(

@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $repo=Split-Path $PSScriptRoot -Parent
-. (Join-Path $repo 'ferramentas_portateis.ps1')
+. (Join-Path $repo 'src/ferramentas/ferramentas_portateis.ps1')
 $work=Join-Path $PSScriptRoot ('.runtime-native-discovery-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($work)
 $script:LookupCalls=0;$script:MockAppPath=''

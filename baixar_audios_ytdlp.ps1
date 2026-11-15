@@ -85,12 +85,12 @@ if ($Metatags) {
 }
 
 # Fluxo interativo na mesma execucao.
-. (Join-Path $script:Root 'execucao_unica.ps1')
-. (Join-Path $script:Root 'evidencias_fonte.ps1')
+. (Join-Path $script:Root 'src/aplicacao/execucao_unica.ps1')
+. (Join-Path $script:Root 'src/integridade/evidencias_fonte.ps1')
 . (Join-Path $script:Root 'src/aquisicao/autenticacao_ytdlp.ps1')
-. (Join-Path $script:Root 'ferramentas_portateis.ps1')
-. (Join-Path $script:Root 'publicacao_pendente.ps1')
-. (Join-Path $script:Root 'referencia_publicacao.ps1')
+. (Join-Path $script:Root 'src/ferramentas/ferramentas_portateis.ps1')
+. (Join-Path $script:Root 'src/publicacao/publicacao_pendente.ps1')
+. (Join-Path $script:Root 'src/publicacao/referencia_publicacao.ps1')
 $script:Out = if ([string]::IsNullOrWhiteSpace($Destino)) { $script:Layout.Out } else { Resolve-ScriptInput -Path $Destino -Root $script:Root }
 $script:Control = Join-Path $script:Out '.controle'
 $script:Utf8 = New-Object System.Text.UTF8Encoding -ArgumentList $false

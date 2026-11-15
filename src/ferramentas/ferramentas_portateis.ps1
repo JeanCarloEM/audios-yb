@@ -35,7 +35,7 @@ function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$Bo
     $bootstrap=$null
     if($BootstrapYtdlp -and $IsWindows -and $inventory.tools.Exe -ceq ''){
         $moduleRoot=Split-Path -Parent $MyInvocation.MyCommand.ScriptBlock.File
-        . (Join-Path $moduleRoot 'src/ferramentas/ytdlp/instalacao_ytdlp.ps1')
+        . (Join-Path $moduleRoot 'ytdlp/instalacao_ytdlp.ps1')
         $bootstrap=Install-YtdlpDependency -Root $Root
         $inventory=Get-ScriptToolInventory -Root $Root
     }
@@ -43,7 +43,7 @@ function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$Bo
     $ffmpegBootstrap=$null
     if($BootstrapFfmpeg -and $IsWindows -and ($inventory.tools.Ffmpeg -ceq '' -or $inventory.tools.Ffprobe -ceq '')){
         $moduleRoot=Split-Path -Parent $MyInvocation.MyCommand.ScriptBlock.File
-        . (Join-Path $moduleRoot 'src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1')
+        . (Join-Path $moduleRoot 'ffmpeg/instalacao/instalacao_ffmpeg.ps1')
         $requested=@()
         if($inventory.tools.Ffmpeg -ceq ''){$requested+='ffmpeg'}
         if($inventory.tools.Ffprobe -ceq ''){$requested+='ffprobe'}
@@ -59,7 +59,7 @@ function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$Bo
     if($null -ne $ffmpegBootstrap){$inventory.tools.FfmpegBootstrap=$ffmpegBootstrap}
     if($BootstrapNode -and $IsWindows){
         $moduleRoot=Split-Path -Parent $MyInvocation.MyCommand.ScriptBlock.File
-        . (Join-Path $moduleRoot 'src/ferramentas/node/runtime_node.ps1')
+        . (Join-Path $moduleRoot 'node/runtime_node.ps1')
         $cacheRoot=if([string]::IsNullOrWhiteSpace($NodeCacheRoot)){$Root}else{$NodeCacheRoot}
         $runtime=Resolve-NodeRuntime -Root $Root -CacheRoot $cacheRoot
         $inventory.tools.Node=$runtime.target_path

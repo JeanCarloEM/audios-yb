@@ -8,8 +8,8 @@ $script:Ffmpeg=Join-Path $repo 'ffmpeg.exe'
 $script:Ffprobe=Join-Path $repo 'ffprobe.exe'
 $script:Policy='fidelidade-128-v1'
 . (Join-Path $repo 'src/audio/validacao/codecs_permitidos.ps1')
-. (Join-Path $repo 'execucao_unica.ps1')
-. (Join-Path $repo 'publicacao_pendente.ps1')
+. (Join-Path $repo 'src/aplicacao/execucao_unica.ps1')
+. (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')
 $tokens=$null;$errors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $repo 'baixar_audios_ytdlp.ps1'),[ref]$tokens,[ref]$errors)
 if($errors.Count){throw 'Sintaxe de producao invalida'}

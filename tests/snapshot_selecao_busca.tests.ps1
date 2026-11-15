@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 # Harness de sentinelas: sem audio real, transporte ou publicacao.
 . (Join-Path $PSScriptRoot 'intencao_publicacao.tests.ps1')
-foreach($file in @('src/selecao/consulta_busca.ps1','src/selecao/selecao_automatica.ps1','src/selecao/selecao_busca.ps1','src/selecao/selecao_tecnica.ps1','execucao_unica.ps1')){. (Join-Path $repo $file)}
+foreach($file in @('src/selecao/consulta_busca.ps1','src/selecao/selecao_automatica.ps1','src/selecao/selecao_busca.ps1','src/selecao/selecao_tecnica.ps1','src/aplicacao/execucao_unica.ps1')){. (Join-Path $repo $file)}
 $fixture=Join-Path $PSScriptRoot 'selecao_busca_releitura.tests.ps1'
 if((Get-FileHash $fixture).Hash -cne '0F72451C44CA040E9FA0B2EEF6C86D9A0D46AF10C7CA85DC170FC91198768D45'){throw 'Origem fixture alterada'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($fixture,[ref]$t,[ref]$e)
@@ -49,5 +49,5 @@ foreach($mut in @(
 if((Get-FileHash -LiteralPath $ready).Hash.ToLowerInvariant() -cne $expected -or (Get-FileHash -LiteralPath $existing).Hash -cne $existingHash -or (Test-Path -LiteralPath $target)){throw 'Snapshot alterou sentinelas'}
 $root=Join-Path $PSScriptRoot ('.runtime-snapshot-busca-'+[guid]::NewGuid().ToString('N'))
 $null=New-Item -ItemType Directory -Path $root
-@{criteria=$n;module_sha256=(Get-FileHash (Join-Path $repo 'publicacao_pendente.ps1')).Hash;scope='snapshot v3 dados/sentinelas; nao audio/plano/retomada/CLI'}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $root 'prova.json') -Encoding utf8
+@{criteria=$n;module_sha256=(Get-FileHash (Join-Path $repo 'src/publicacao/publicacao_pendente.ps1')).Hash;scope='snapshot v3 dados/sentinelas; nao audio/plano/retomada/CLI'}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $root 'prova.json') -Encoding utf8
 'SNAPSHOT_SEARCH_PASS criterios'+$n+'; '+$root

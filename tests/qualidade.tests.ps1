@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1.0
 $script:Root=Split-Path $PSScriptRoot -Parent
-. (Join-Path $script:Root 'ferramentas_portateis.ps1')
+. (Join-Path $script:Root 'src/ferramentas/ferramentas_portateis.ps1')
 $testToolsRoot=if([string]::IsNullOrWhiteSpace($env:AUDIOS_YB_TEST_TOOLS_ROOT)){$script:Root}else{[IO.Path]::GetFullPath($env:AUDIOS_YB_TEST_TOOLS_ROOT)}
 $testTools=Resolve-ScriptTools -Root $testToolsRoot
 $script:Ffmpeg=$testTools.Ffmpeg
