@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'consulta_tag_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/consulta_tag_ffmpeg.ps1')
 Add-Type -TypeDefinition @'
 using System;
 using System.Net;

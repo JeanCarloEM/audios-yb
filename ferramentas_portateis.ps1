@@ -43,7 +43,7 @@ function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$Bo
     $ffmpegBootstrap=$null
     if($BootstrapFfmpeg -and $IsWindows -and ($inventory.tools.Ffmpeg -ceq '' -or $inventory.tools.Ffprobe -ceq '')){
         $moduleRoot=Split-Path -Parent $MyInvocation.MyCommand.ScriptBlock.File
-        . (Join-Path $moduleRoot 'instalacao_ffmpeg.ps1')
+        . (Join-Path $moduleRoot 'src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1')
         $requested=@()
         if($inventory.tools.Ffmpeg -ceq ''){$requested+='ffmpeg'}
         if($inventory.tools.Ffprobe -ceq ''){$requested+='ffprobe'}

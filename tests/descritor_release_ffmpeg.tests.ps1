@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'descritor_release_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/descritor_release_ffmpeg.ps1')
 $script:Checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:Checks++}
 $tag='autobuild-2026-11-10-12-39'

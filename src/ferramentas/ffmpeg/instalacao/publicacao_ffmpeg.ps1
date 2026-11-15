@@ -1,5 +1,5 @@
 #requires -Version 7.0
-. (Join-Path $PSScriptRoot 'copia_stream_ffmpeg.ps1')
+. (Join-Path $PSScriptRoot '../transporte/copia_stream_ffmpeg.ps1')
 
 function Publish-FfmpegExecutable {
     [CmdletBinding()]

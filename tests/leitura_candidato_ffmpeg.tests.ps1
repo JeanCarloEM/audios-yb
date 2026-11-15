@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'leitura_candidato_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/validacao/leitura_candidato_ffmpeg.ps1')
 $checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:checks++}
 function MustFail([scriptblock]$action){$failed=$false;try{$null=& $action}catch{$failed=$true};Assert $failed 'Operacao invalida aceita'}

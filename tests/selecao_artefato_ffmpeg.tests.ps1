@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'selecao_artefato_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/selecao_artefato_ffmpeg.ps1')
 # Nomes/tuplas publicados; os exemplos9.10/9.2 e ambiguidades sao sinteticos.
 # https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-11-10-12-39
 $new='ffmpeg-n9.0.2-48-gd4070a14ce-win64-lgpl-9.0.zip'

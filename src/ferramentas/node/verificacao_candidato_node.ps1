@@ -1,5 +1,5 @@
 #requires -Version 7.0
-. (Join-Path $PSScriptRoot '../../../leitura_candidato_ffmpeg.ps1')
+. (Join-Path $PSScriptRoot '../ffmpeg/validacao/leitura_candidato_ffmpeg.ps1')
 function Invoke-WithVerifiedNodeCandidate {
  [CmdletBinding()]
  param(

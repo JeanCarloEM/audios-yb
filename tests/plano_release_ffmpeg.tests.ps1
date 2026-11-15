@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'plano_release_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/plano_release_ffmpeg.ps1')
 # Oracle dos nomes/URLs: release datada do mantenedor, nao gerado pelo modulo.
 # https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-11-10-12-39
 # Hashes abaixo sao apenas fixtures sinteticas de vinculacao, nao hashes dos ZIPs reais.

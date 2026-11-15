@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'download_temporario_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/transporte/download_temporario_ffmpeg.ps1')
 Add-Type -TypeDefinition @'
 using System.Net;
 using System.Net.Http;

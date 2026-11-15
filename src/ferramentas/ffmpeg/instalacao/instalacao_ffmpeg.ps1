@@ -1,6 +1,6 @@
 #requires -Version 7.0
-. (Join-Path $PSScriptRoot 'aquisicao_documentos_ffmpeg.ps1')
-. (Join-Path $PSScriptRoot 'download_temporario_ffmpeg.ps1')
+. (Join-Path $PSScriptRoot '../release/aquisicao_documentos_ffmpeg.ps1')
+. (Join-Path $PSScriptRoot '../transporte/download_temporario_ffmpeg.ps1')
 . (Join-Path $PSScriptRoot 'instalacao_executavel_ffmpeg.ps1')
 function Install-MissingFfmpegTools {
     [CmdletBinding()]

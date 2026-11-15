@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'validacao_transferencia_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/transporte/validacao_transferencia_ffmpeg.ps1')
 $script:Checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:Checks++}
 $uri='https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-10-12-39/ffmpeg-n9.0.2-48-gd4070a14ce-win64-lgpl-9.0.zip'

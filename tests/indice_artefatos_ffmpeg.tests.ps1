@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'indice_artefatos_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/indice_artefatos_ffmpeg.ps1')
 $script:Checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:Checks++}
 function MustFail([object]$Json){$failed=$false;try{$null=Read-FfmpegAssetIndex -Json $Json}catch{$failed=$true};Assert $failed 'Metadata invalida aceita'}

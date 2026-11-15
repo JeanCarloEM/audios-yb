@@ -1,6 +1,6 @@
 #requires -Version 7.0
 . (Join-Path $PSScriptRoot 'candidato_ffmpeg.ps1')
-. (Join-Path $PSScriptRoot 'copia_entrada_zip_ffmpeg.ps1')
+. (Join-Path $PSScriptRoot '../zip/copia_entrada_zip_ffmpeg.ps1')
 function Invoke-WithExtractedFfmpegCandidate {
  [CmdletBinding()]
  param(

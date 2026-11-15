@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'consulta_metadata_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/consulta_metadata_ffmpeg.ps1')
 Add-Type -TypeDefinition @'
 using System.Net;
 using System.Net.Http;

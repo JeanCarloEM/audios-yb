@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'instalacao_ffmpeg.ps1')
+. (Join-Path $repo 'src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1')
 # Contratos de orquestração; origem dos valores: recibo nativo aa719f86/descriptor.json, 2026-11-11.
 $script:suiteFixture=@{
  archive_size=[long]168580960

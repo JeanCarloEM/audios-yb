@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'instalacao_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1')
 $script:preflightNetworkCalls=0;$checks=0
 function Get-FfmpegReleaseDescriptor {$script:preflightNetworkCalls++;throw 'Rede indevida'}
 function Invoke-WithFfmpegDownloadedArchive {$script:preflightNetworkCalls++;throw 'Download indevido'}

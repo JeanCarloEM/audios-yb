@@ -1,5 +1,5 @@
 #requires -Version 7.0
-. (Join-Path $PSScriptRoot 'uris_release_ffmpeg.ps1')
+. (Join-Path $PSScriptRoot '../release/uris_release_ffmpeg.ps1')
 
 function Test-FfmpegArchiveTransfer {
     [CmdletBinding()]

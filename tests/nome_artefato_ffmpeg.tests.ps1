@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'nome_artefato_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/nome_artefato_ffmpeg.ps1')
 # Nomes/tuplas literais da release, usados como oraculo externo ao parser.
 # https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-11-10-12-39
 $x64='ffmpeg-n9.0.2-48-gd4070a14ce-win64-lgpl-9.0.zip'

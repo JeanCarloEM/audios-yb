@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'instalacao_executavel_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/instalacao/instalacao_executavel_ffmpeg.ps1')
 $script:extractionCalls=0
 function Invoke-WithExtractedFfmpegCandidate { $script:extractionCalls++; throw 'Extração indevida' }
 $checks=0

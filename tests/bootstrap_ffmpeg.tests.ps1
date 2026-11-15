@@ -18,7 +18,9 @@ function Install-MissingFfmpegTools {
  return @{root_path=$RootDirectory;targets=@($RequestedTools|ForEach-Object {@{tool=$_;status='published'}})}
 }
 '@
-[IO.File]::WriteAllText((Join-Path $moduleRoot 'instalacao_ffmpeg.ps1'),$fake)
+$fixtureInstaller=Join-Path $moduleRoot 'src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1'
+[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($fixtureInstaller))
+[IO.File]::WriteAllText($fixtureInstaller,$fake)
 . (Join-Path $moduleRoot 'ferramentas_portateis.ps1')
 $checks=0;$cases=[Collections.Generic.List[string]]::new();$script:resolverPath=@{}
 function Assert($ok,$why){if(!$ok){throw $why};$script:checks++}
@@ -55,8 +57,14 @@ try{
  Assert ($global:FfmpegResolverProbe.Calls.Count -eq 1) 'Recibo sem arquivo não basta'
 }finally{
  foreach($path in $cases){foreach($name in @('yt-dlp.exe','ffmpeg.exe','ffprobe.exe')){$file=Join-Path $path $name;if([IO.File]::Exists($file)){[IO.File]::Delete($file)}};[IO.Directory]::Delete($path,$false)}
- foreach($name in @('ferramentas_portateis.ps1','instalacao_ffmpeg.ps1')){$file=Join-Path $moduleRoot $name;if([IO.File]::Exists($file)){[IO.File]::Delete($file)}}
+ foreach($name in @('ferramentas_portateis.ps1','src/ferramentas/ffmpeg/instalacao/instalacao_ffmpeg.ps1')){$file=Join-Path $moduleRoot $name;if([IO.File]::Exists($file)){[IO.File]::Delete($file)}}
  $file=Join-Path $external 'ffprobe.exe';if([IO.File]::Exists($file)){[IO.File]::Delete($file)}
+ # Remover somente os diretorios vazios criados por esta fixture, de dentro para fora.
+ foreach($relativeDirectory in @('src/ferramentas/ffmpeg/instalacao','src/ferramentas/ffmpeg','src/ferramentas','src')){
+  $ownedDirectory=[IO.Path]::GetFullPath((Join-Path $moduleRoot $relativeDirectory))
+  if(-not $ownedDirectory.StartsWith(([IO.Path]::GetFullPath($moduleRoot)+[IO.Path]::DirectorySeparatorChar),[StringComparison]::OrdinalIgnoreCase)){throw 'Limpeza fora da fixture'}
+  [IO.Directory]::Delete($ownedDirectory,$false)
+ }
  [IO.Directory]::Delete($moduleRoot,$false);[IO.Directory]::Delete($external,$false);[IO.Directory]::Delete($work,$false)
 }
 Write-Output "FFMPEG_BOOTSTRAP_RESOLVER_PASS checks=$checks; instalador/invoker/PATH simulados, IO real, sem rede/binario real"

@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'manifesto_ffmpeg_bytes.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/manifesto_ffmpeg_bytes.ps1')
 $script:Checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:Checks++}
 $text=('a'*64)+'  ffmpeg-n9.0.2-48-gd4070a14ce-win64-lgpl-9.0.zip'+"`n"+('b'*64)+'  ffmpeg-n9.0.2-48-gd4070a14ce-winarm64-lgpl-9.0.zip'

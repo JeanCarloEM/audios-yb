@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'uris_release_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/uris_release_ffmpeg.ps1')
 $script:Checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:Checks++}
 $api='https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases'

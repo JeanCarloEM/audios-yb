@@ -1,5 +1,5 @@
 #requires -Version 7.0
-. (Join-Path $PSScriptRoot 'verificacao_candidato_ffmpeg.ps1')
+. (Join-Path $PSScriptRoot '../validacao/verificacao_candidato_ffmpeg.ps1')
 . (Join-Path $PSScriptRoot 'publicacao_ffmpeg.ps1')
 
 function Publish-VerifiedFfmpegCandidate {

@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'selecao_release_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/release/selecao_release_ffmpeg.ps1')
 $script:Checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:Checks++}
 function MustFail([object]$Json){$failed=$false;try{$null=Select-FfmpegDatedRelease -Json $Json}catch{$failed=$true};Assert $failed 'JSON invalido aceito'}

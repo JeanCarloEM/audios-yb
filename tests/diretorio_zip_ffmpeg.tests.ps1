@@ -1,6 +1,6 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'diretorio_zip_ffmpeg.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/ferramentas/ffmpeg/zip/diretorio_zip_ffmpeg.ps1')
 $checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:checks++}
 # APPNOTE: prefixo30, cabecalho central46 em30, EOCD22 em76, localoffset0.

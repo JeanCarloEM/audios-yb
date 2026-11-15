@@ -1,5 +1,5 @@
 #requires -Version 7.0
-. (Join-Path $PSScriptRoot 'transporte_documentos_ffmpeg.ps1')
+. (Join-Path $PSScriptRoot '../transporte/transporte_documentos_ffmpeg.ps1')
 . (Join-Path $PSScriptRoot 'descritor_manifesto_ffmpeg.ps1')
 function Get-FfmpegReleaseMetadataDocument {
     [CmdletBinding()]

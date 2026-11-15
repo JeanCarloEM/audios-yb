@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'instalacao_executavel_ffmpeg.ps1')
+. (Join-Path $repo 'src/ferramentas/ffmpeg/instalacao/instalacao_executavel_ffmpeg.ps1')
 $checks=0
 function Assert($ok,$message){if(!$ok){throw $message};$script:checks++}
 function MustFail([scriptblock]$action){$failed=$false;try{$null=& $action}catch{$failed=$true};Assert $failed 'Composicao invalida aceita'}
