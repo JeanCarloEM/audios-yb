@@ -181,3 +181,14 @@ Verificacao: tests/metatags_cli.tests.ps1 e tests/metatags_marcador_nomeacao_cli
 No Windows/PowerShell 7, tests/relatorios_falha_io.tests.ps1 usa as funcoes e a chamada de relatorios do finally extraidas por AST do principal. Bloqueio real de relatorio.csv com FileShare.None provoca IOException antes da abertura: os tres CSVs sentinela conservam seus hashes, o modelo de aprovacao permanece ausente e os snapshots da fixture em memoria e JSON ficam intactos. Depois de liberar o bloqueio, a chamada real gera os quatro CSVs com os valores esperados e confirmacoes humanas vazias, sem aviso.
 
 O ensaio usa fixture isolada e nao executa downloads. Nao comprova falha durante uma escrita ja iniciada, atomicidade conjunta dos CSVs, reinicio completo do processo ou outros sistemas.
+
+## A execucao terminou sem baixar
+
+<!-- no-download-guidance-v1 -->
+Sem -Interativo, o script nao pede escolhas nem confirma musica, versao ou ausencia de vocais. Itens sem aprovacoes validas ficam em pendente_auditoria; isso pode resultar em zero downloads. Para escolher candidatos e confirmar na mesma execucao, execute:
+
+    pwsh -NoProfile -File ./baixar_audios_ytdlp.ps1 -Interativo
+
+O modo assistido nao preenche aprovacoes sozinho nem garante resolver itens nao_identificado. Esses itens exigem revisar candidatos, consultas ou links; origem e qualidade insuficientes continuam impedindo a publicacao.
+
+Revisao direcionada: o ramo real de orientacao, extraido por AST, foi verificado com pendencia nao interativa (aviso presente), modo interativo e ausencia de pendencia (sem aviso). Ensaio somente em memoria, sem download ou alteracao de estado.
