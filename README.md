@@ -6,7 +6,7 @@ pwsh -NoProfile -File ./baixar_audios_ytdlp.ps1
 
 Sem -Csv, procura junto do script um unico CSV com as colunas obrigatorias. Zero ou varios candidatos geram diagnostico, sem escolha arbitraria. Com -Csv, basta nome/caminho relativo a pasta do script; absoluto tambem e aceito. A pasta de execucao nao altera CSV, ferramentas, estado ou destino. Opcionalmente, -Destino escolhe outra raiz de saida: relativo parte da pasta do script, absoluto e aceito, e .controle acompanha essa raiz. Sem -Destino, permanece destino/. O CSV e a fonte canonica das URLs e consultas; nao e reescrito.
 
-Mantenha os sete helpers junto do principal: ambiente_portatil.ps1, ferramentas_portateis.ps1, execucao_unica.ps1, evidencias_fonte.ps1, autenticacao_ytdlp.ps1, publicacao_pendente.ps1 e referencia_publicacao.ps1. Virgula, ponto e virgula e tabulacao, UTF-8 com/sem BOM e cabecalhos entre aspas usam o mesmo leitor na descoberta e importacao.
+Mantenha a arvore src/ integralmente junto do principal; os auxiliares sao carregados de suas pastas canonicas, conforme docs/estrutura.md. Virgula, ponto e virgula e tabulacao, UTF-8 com/sem BOM e cabecalhos entre aspas usam o mesmo leitor na descoberta e importacao.
 
 No Windows, yt-dlp.exe continua obrigatorio junto do script. Linux X64 procura yt-dlp_linux e depois yt-dlp adjacentes; Arm64 procura yt-dlp_linux_aarch64 e depois yt-dlp. macOS procura yt-dlp_macos e depois yt-dlp. Demais arquiteturas/sistemas procuram yt-dlp adjacente. Fora do Windows, a ultima opcao e uma aplicacao yt-dlp no PATH; yt-dlp.exe nao e escolhido como alternativa Unix. Nomes oficiais: https://github.com/yt-dlp/yt-dlp#release-files. O generico pode requerer Python; nao instala ferramentas. O primeiro candidato passa pelo teste real de versao: arquitetura/permissoes/dependencias incompatíveis sao erro, sem substituicao silenciosa. Windows PE e rejeitado fora do Windows. FFmpeg/ffprobe usam nome nativo adjacente e depois PATH. No Windows, o startup prepara Node conforme a secao abaixo; fora do Windows, Node permanece opcional.
 
@@ -16,7 +16,7 @@ Depois de conferir a escrita no destino, o principal resolve Node uma unica vez 
 
 Sem candidato valido, seleciona a LTS suportada pelo seletor de releases e instala no cache privado `.node-runtime/`, sem alterar PATH ou instalacao do sistema. Cache ocupado/corrompido e preservado; admite uma localizacao limitada de recuperacao em `.node-runtime-recovery/`. Arquivos alheios, inclusive ponteiro invalido, nao sao substituidos. Falha de rede, verificacao ou escrita encerra o preparo com diagnostico, sem tentativas ilimitadas. A verificacao de um Node existente tambem exige acesso ao manifesto oficial; reuso nao e garantia de funcionamento offline.
 
-Distribua tambem `runtime_node.ps1` e seus helpers versionados de descoberta, release, cache e invocacao. `tests/runtime_node.tests.ps1` passou em 40 verificacoes e `tests/bootstrap_node_startup.tests.ps1` em cinco; transporte desses testes e simulado. Um ensaio separado usou descoberta e executavel reais (Node v22.21.0, Windows X64), com manifesto canonico previamente obtido reproduzido no transporte, sem novo download. Limites, auditoria e encaminhamentos estao em [docs/auditoria-startup-localworker.md](docs/auditoria-startup-localworker.md).
+Distribua `src/ferramentas/node/` e as demais pastas de `src/`, preservando a hierarquia de descoberta, release, cache e invocacao. `tests/runtime_node.tests.ps1` passou em 40 verificacoes e `tests/bootstrap_node_startup.tests.ps1` em cinco; transporte desses testes e simulado. Um ensaio separado usou descoberta e executavel reais (Node v22.21.0, Windows X64), com manifesto canonico previamente obtido reproduzido no transporte, sem novo download. Limites, auditoria e encaminhamentos estao em [docs/auditoria-startup-localworker.md](docs/auditoria-startup-localworker.md).
 
 O padrao nao consulta perfil, cookie ou executavel de navegador. Conteudo publico e tentado anonimamente. Sessao por navegador e opcional e explicita; arquivo Netscape valido permite autenticacao sem navegador instalado quando indispensavel. Nao ha garantia de acesso a conteudo privado, controles anti-bot ou bloqueios externos, nem autenticacao universal alem dos mecanismos suportados pelo servico.
 
@@ -152,7 +152,7 @@ pwsh -NoProfile -File ./baixar_audios_ytdlp.ps1 -ModeloNome Musical -ColunaTitul
 
 `-LarguraTrack` é opcional: aceita 1..145, preenche zeros somente quando informada e nunca trunca números maiores. Sem largura, não há padding automático. Em modo Musical, título insuficiente ou mapeamento inválido mantém o nome legado e registra `nomeacao.pendente_editorial=true`. O estado e o journal guardam o modelo, as colunas declaradas e o motivo. Arquivos válidos já publicados conservam nome e áudio mesmo com opções diferentes no reuso.
 
-Mantenha `nomeacao_editorial.ps1` e `mapeamento_nomeacao.ps1` junto do principal para usar Musical; seu carregamento é condicional. Isso não muda a descoberta do CSV, sua função canônica para URLs, as aprovações ou a qualidade exigida, nem grava tags ou capas.
+Mantenha `src/audio/nomeacao/` na distribuicao para usar Musical; seu carregamento continua condicional. Isso não muda a descoberta do CSV, sua função canônica para URLs, as aprovações ou a qualidade exigida, nem grava tags ou capas.
 
 Verificação Windows/PowerShell 7+: cinco cenários de publicação, journal e reuso offline preservaram nome e hashes de CSV/áudio, sem novo transporte ou perguntas no reuso. Foi usada mídia MP3 sintética real com transporte e confirmações simulados. Esses novos parâmetros não foram ensaiados em Linux/macOS; não houve novo download remoto nem comprovação de 372 downloads.
 
@@ -175,7 +175,7 @@ Exemplo com as colunas existentes no CSV canonico:
 pwsh -NoProfile -File ./baixar_audios_ytdlp.ps1 -Metatags
 ```
 
-Para album, faixa e compositor, declare colunas que realmente existam e tenham esse significado. Nao se presume compositor=Artista ou faixa=Ordem. Mantenha os helpers editoriais distribuidos junto do principal.
+Para album, faixa e compositor, declare colunas que realmente existam e tenham esse significado. Nao se presume compositor=Artista ou faixa=Ordem. Distribua `src/audio/editorial/` preservando a hierarquia de `src/`.
 
 O candidato preserva tags existentes e payload comprimido. Conflito, valor invalido ou falha tecnica preserva o audio admissivel e registra limitacao, sem sobrescrever tags conflitantes. Os hashes da fonte e dos bytes finais ficam separados; o recurso combina-se com marcador e nomeacao Musical. Arquivos validos ja publicados nao sao retagados no reuso, mesmo com -Metatags ou mudanca de CSV/opcoes. Sem -Metatags, mantem-se o comportamento anterior.
 
@@ -207,7 +207,22 @@ Audios ja presentes em `.controle/fontes/<VideoId>/<Formato>.<ext>` sao prioriza
 
 ## Estrutura e verificacao do fluxo de selecao
 
-O principal permanece em `./baixar_audios_ytdlp.ps1` para preservar invocacoes e distribuicao. Os helpers legados continuam na raiz; a mudanca nao os move por estetica. O novo contexto de selecao fica em `src/selecao/`: `selecao_forcada.ps1` escolhe candidatos e `prova_forcada.ps1` valida o registro persistido e seu contexto. Testes ficam em `tests/`; documentacao de auditoria fica em `docs/`.
+O principal permanece em `./baixar_audios_ytdlp.ps1`. Ele é o único script na raiz; todos os auxiliares de produção ficam em `src/`, agrupados por responsabilidade:
+
+~~~text
+src/
+  aplicacao/        # execução e interação
+  aquisicao/        # autenticação
+  audio/            # editorial, nomeacao, validacao e vocais
+  ferramentas/      # inventário, Node, yt-dlp e FFmpeg
+  infraestrutura/   # layout e acesso a diretórios
+  integridade/      # evidências e manifestos
+  plataforma/       # permissões e elevação Windows
+  publicacao/       # journal e recuperação
+  selecao/          # consultas, candidatos e provas
+~~~
+
+Distribua `src/` integralmente junto do principal. Imports internos são relativos aos módulos; dados e executáveis continuam ligados à pasta do principal. O diretório de execução não muda essa raiz. Veja [o mapa de responsabilidades](docs/estrutura.md) e [os resultados de validação](docs/reorganizacao-validacao.md). Testes permanecem em `tests/`, documentação em `docs/`.
 
 Os testes `selecao_forcada.tests.ps1` e `prova_forcada.tests.ps1` verificam contratos puros. `force_busca_cli.tests.ps1`, `force_legado_cli.tests.ps1`, `reuso_fonte_force_cli.tests.ps1` e `force_contrato_cli.tests.ps1` exercitam o principal com midia/FFmpeg/ffprobe reais e transporte/respostas simulados. O caso vocal injeta apenas no harness uma conclusao sintetica vinculada ao hash; nao instala nem homologa um detector.
 
