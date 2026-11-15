@@ -4,3 +4,7 @@
 
 # Fixtures geradas, copias de ferramentas e saidas descartaveis dos testes.
 /tests/.runtime-*/
+
+# Runtime Node privado; nunca versionar executaveis ou ponteiros de cache.
+/.node-runtime/
+/.node-runtime-recovery/

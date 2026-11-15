@@ -28,7 +28,7 @@ function Find-YtdlpExecutable {
     throw ('yt-dlp nativo ausente; sistema='+$Platform+'; arquitetura='+$Architecture+'; procurar '+($names -join ', ')+' junto ao script ou yt-dlp no PATH')
 }
 
-function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$BootstrapFfmpeg) {
+function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$BootstrapFfmpeg, [switch]$BootstrapNode, [string]$NodeCacheRoot) {
     # tool-inventory-resolver-integrated-v1: coleta todas as ausencias antes do diagnostico.
     $inventory=Get-ScriptToolInventory -Root $Root
     # resolver-ytdlp-bootstrap-v1: instalador local explicito, somente na ausencia do yt-dlp.
@@ -57,6 +57,14 @@ function Resolve-ScriptTools([string]$Root, [switch]$BootstrapYtdlp, [switch]$Bo
     }
     if($null -ne $bootstrap){$inventory.tools.YtdlpBootstrap=$bootstrap}
     if($null -ne $ffmpegBootstrap){$inventory.tools.FfmpegBootstrap=$ffmpegBootstrap}
+    if($BootstrapNode -and $IsWindows){
+        $moduleRoot=Split-Path -Parent $MyInvocation.MyCommand.ScriptBlock.File
+        . (Join-Path $moduleRoot 'runtime_node.ps1')
+        $cacheRoot=if([string]::IsNullOrWhiteSpace($NodeCacheRoot)){$Root}else{$NodeCacheRoot}
+        $runtime=Resolve-NodeRuntime -Root $Root -CacheRoot $cacheRoot
+        $inventory.tools.Node=$runtime.target_path
+        $inventory.tools.NodeRuntime=$runtime
+    }
     return $inventory.tools
 }
 function Test-ScriptTools([hashtable]$Tools) {

@@ -810,13 +810,16 @@ try {
     . (Join-Path $script:Root 'preflight_diretorios.ps1')
     $null = Initialize-OutputWriteAccess -Out $script:Out
     # ytdlp-bootstrap-startup-v1: preparo antes da validacao de versoes e do lote.
-    $tools = Resolve-ScriptTools -Root $script:Root -BootstrapYtdlp -BootstrapFfmpeg
+    $tools = Resolve-ScriptTools -Root $script:Root -BootstrapYtdlp -BootstrapFfmpeg -BootstrapNode -NodeCacheRoot $script:Out
     $script:Exe = $tools.Exe
     $script:Ffmpeg = $tools.Ffmpeg
     $script:Ffprobe = $tools.Ffprobe
     $versions = Test-ScriptTools -Tools $tools
     Write-Host ('yt-dlp: ' + $versions.Exe)
-    if ($tools.Node) {
+    if ($IsWindows) {
+        $script:JsArgs = @('--js-runtimes', ('node:' + $tools.Node))
+        Write-Host ('Runtime JavaScript: Node.js ' + $tools.NodeRuntime.version)
+    } elseif ($tools.Node) {
         try {
             $nodeRun = Invoke-Ytdlp -Executable $tools.Node -Arguments @('--version') -TimeoutSeconds 15
             if ($nodeRun.code -eq 0 -and -not [string]::IsNullOrWhiteSpace($nodeRun.out)) {
