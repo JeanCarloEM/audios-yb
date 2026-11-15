@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-$p=Join-Path $repo 'selecao_automatica.ps1'
+$p=Join-Path $repo 'src/selecao/selecao_automatica.ps1'
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($p,[ref]$t,[ref]$e)
 $names=@('Normal','Is-ExactArtistAudio','Select-AutoCandidate')
 if($e.Count -or $a.EndBlock.Statements.Count -ne 3 -or @($a.EndBlock.Statements|Where-Object {$_ -isnot [Management.Automation.Language.FunctionDefinitionAst] -or $_.Name -cnotin $names}).Count){throw 'Modulo deve conter somente as tres funcoes canonicas'}

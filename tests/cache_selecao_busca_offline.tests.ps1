@@ -14,11 +14,21 @@ if((Get-FileHash -LiteralPath $b.final_path).Hash.ToLowerInvariant() -cne $b.sou
 $case=Join-Path $PSScriptRoot ('.runtime-cache-search-'+[guid]::NewGuid().ToString('N'))
 if(Test-Path -LiteralPath $case){throw 'Case ja existe'}
 Copy-Item -LiteralPath $b.case -Destination $case -Recurse
+# Estado/audio persistidos permanecem da baseline; codigo de producao vem do checkout atual.
+$fixtureModules=@(Get-ChildItem -LiteralPath $repo -File -Filter '*.ps1'|Where-Object Name -cne 'baixar_audios_ytdlp.ps1')+@(Get-ChildItem -LiteralPath (Join-Path $repo 'src') -File -Recurse -Filter '*.ps1')
+foreach($fixtureModule in $fixtureModules){
+ $relativeModule=[IO.Path]::GetRelativePath($repo,$fixtureModule.FullName)
+ $fixtureModulePath=[IO.Path]::GetFullPath((Join-Path $case $relativeModule))
+ if(-not $fixtureModulePath.StartsWith(([IO.Path]::GetFullPath($case)+[IO.Path]::DirectorySeparatorChar),[StringComparison]::OrdinalIgnoreCase)){throw 'Modulo fora da fixture'}
+ [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($fixtureModulePath))
+ [IO.File]::Copy($fixtureModule.FullName,$fixtureModulePath,$true)
+ if((Get-FileHash -LiteralPath $fixtureModulePath).Hash -cne (Get-FileHash -LiteralPath $fixtureModule.FullName).Hash){throw 'Codigo da fixture divergiu do checkout'}
+}
 $statePath=Join-Path $case 'destino/.controle/estado.json';$csv=Join-Path $case 'faixas.csv'
 if(-not (Test-Path -LiteralPath $statePath)){throw 'Clone invalido'}
 # Recria somente script de transporte sobre main ATUAL; validadores/produto reais.
 $harness=Join-Path $PSScriptRoot 'direto_produtor_aac_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $harness).Hash -cne '167E74F4F097095C26BDB6324ED2B4F4F052A04799C6E8A6DA8CEA61EBAC508F'){throw 'Harness alterado'}
+if((Get-FileHash -LiteralPath $harness).Hash -cne 'AE3795ECF1DF8138A9CFDFAA20FA27E152A1E0FC676AB19F2B6AA3A26873FF50'){throw 'Harness alterado'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($harness,[ref]$t,[ref]$e)
 $assignment=@($a.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq 'mocks'})
 if($e.Count -or $assignment.Count -ne 1){throw 'Transporte ambiguo'}

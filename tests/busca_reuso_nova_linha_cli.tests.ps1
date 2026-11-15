@@ -3,7 +3,7 @@ param([ValidateSet('valid','bad_proof','wrong_profile','bad_final_hash','missing
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot;$fixtureScriptsRoot=$PSScriptRoot
 $producer=Join-Path $PSScriptRoot 'busca_produtor_aac_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $producer).Hash -cne '4762FFCD0AFAC69E9D925F91C70FE3B4479C1FFABA16AC35B6362B7B5B7E7A2B'){throw 'Setup produtor alterado'}
+if((Get-FileHash -LiteralPath $producer).Hash -cne 'B9204185E9EB5CB2E26865AE621F45BC3F8C24BBC6DC5BF925FA86C02BE9B275'){throw 'Setup produtor alterado'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($producer,[ref]$t,[ref]$e)
 $stop=@($a.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq 'log'})
 if($e.Count -or $stop.Count -ne 1){throw 'Checkpoint produtor ambiguo'}

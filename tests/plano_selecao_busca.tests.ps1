@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 # Regressao v2/v1 e fixture AAC real existentes; sem rede.
 . (Join-Path $PSScriptRoot 'intencao_plano_tecnico.tests.ps1')
-foreach($file in @('consulta_busca.ps1','selecao_automatica.ps1','selecao_busca.ps1')){. (Join-Path $repo $file)}
+foreach($file in @('src/selecao/consulta_busca.ps1','src/selecao/selecao_automatica.ps1','src/selecao/selecao_busca.ps1')){. (Join-Path $repo $file)}
 # Literal do contrato v3; metadados/expectativas nao derivados do construtor.
 $searchUrl='https://www.youtube.com/results?search_query=AC%2FDC+iTunes+DJ'
 $searchProof=@{versao=[int]3;tipo='selecao_tecnica';video_id='TestVideo01';criterio='busca_exata_canal_artista_unica';metadados=@{id='TestVideo01';title='AC/DC iTunes DJ official audio';channel='AC/DC - Topic'};referencia=@{artista='AC/DC';musica='iTunes DJ';url_original=$searchUrl;consulta='AC/DC iTunes DJ'};candidatos=@(@{id='TestVideo01';titulo='AC/DC - iTunes DJ';canal='AC/DC - Topic'})}

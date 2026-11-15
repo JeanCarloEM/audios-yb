@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 # Harness existente: arquivos sentinela reais, sem audio/transporte/publicacao.
 . (Join-Path $PSScriptRoot 'intencao_publicacao.tests.ps1')
-. (Join-Path $repo 'selecao_tecnica.ps1')
+. (Join-Path $repo 'src/selecao/selecao_tecnica.ps1')
 $technical=@{versao=[int]2;tipo='selecao_tecnica';video_id='TestVideo01';criterio='url_direta_id_literal';metadados=@{id='TestVideo01';title='Entrevista com voz'};referencia=@{artista='AC/DC';musica='iTunes DJ'}}
 $technicalRecord=$record.Clone()
 $technicalRecord.Remove('aprovacao_musical')

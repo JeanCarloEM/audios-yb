@@ -3,7 +3,7 @@ param([ValidateSet('interativo','sem_evidencia','vocal_incompativel','conflito')
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot -Parent
 $template=Join-Path $PSScriptRoot 'force_busca_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $template).Hash -cne 'C7159452AF0CA775A7826FDA3776B777717B05B08DEF4B5751765359388A0E4F'){throw 'Template alterado'}
+if((Get-FileHash -LiteralPath $template).Hash -cne 'DBDD75F55526FD75351FC311A19A601B0B4D8B0A84EFAA35D618D1C4A5EDAF48'){throw 'Template alterado'}
 $tokens=$null;$errors=$null;$ast=[Management.Automation.Language.Parser]::ParseFile($template,[ref]$tokens,[ref]$errors)
 $stop=@($ast.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq 'log'})
 if($errors.Count -or $stop.Count -ne 1){throw 'Setup ambiguo'}

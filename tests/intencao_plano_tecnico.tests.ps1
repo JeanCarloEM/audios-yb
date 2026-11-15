@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 . ./tests/intencao_plano.tests.ps1
-. ./selecao_tecnica.ps1
+. ./src/selecao/selecao_tecnica.ps1
 $technical=@{versao=[int]2;tipo='selecao_tecnica';video_id='TestVideo01';criterio='url_direta_id_literal';metadados=@{id='TestVideo01';title='Entrevista com voz'};referencia=@{artista='AC/DC';musica='iTunes DJ'}}
 function New-TechnicalPlanFixture([string]$Name,[object]$Technical=$technical,[switch]$KeepLegacy,[switch]$WrongCase){
  $f=New-PlanFixture -Name $Name

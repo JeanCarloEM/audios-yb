@@ -1,10 +1,10 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-foreach($file in @('consulta_busca.ps1','selecao_automatica.ps1','selecao_busca.ps1','selecao_tecnica.ps1','execucao_unica.ps1')){. (Join-Path $repo $file)}
+foreach($file in @('src/selecao/consulta_busca.ps1','src/selecao/selecao_automatica.ps1','src/selecao/selecao_busca.ps1','src/selecao/selecao_tecnica.ps1','execucao_unica.ps1')){. (Join-Path $repo $file)}
 # Origem independente: contrato literal revisado da suite v3; nao executar a suite.
 $fixturePath=Join-Path $PSScriptRoot 'selecao_busca_releitura.tests.ps1'
-if((Get-FileHash $fixturePath).Hash -cne '5796DA1850C2357B6722BDEAAA6B53D4990FF618E967F97300153AE722EFCD08'){throw 'Origem da fixture alterada'}
+if((Get-FileHash $fixturePath).Hash -cne '0F72451C44CA040E9FA0B2EEF6C86D9A0D46AF10C7CA85DC170FC91198768D45'){throw 'Origem da fixture alterada'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($fixturePath,[ref]$t,[ref]$e)
 if($e.Count){throw 'Fixture nao parseavel'}
 foreach($name in @('id','url','literal')){
@@ -13,7 +13,7 @@ foreach($name in @('id','url','literal')){
  . ([scriptblock]::Create($assignment[0].Extent.Text))
 }
 $assertPath=Join-Path $PSScriptRoot 'selecao_busca_construtor.tests.ps1'
-if((Get-FileHash $assertPath).Hash -cne '4BD9B15ACAE6097EB49F3F44D4E68FF1DB8BE85EAEF0E1F3649A18BFEAAEF4E4'){throw 'Assercao alterada'}
+if((Get-FileHash $assertPath).Hash -cne 'F87D695B2B70E7E70B3D533C677F228151DFEBE73F830B88AAC2B63FEB9C970A'){throw 'Assercao alterada'}
 $a=[Management.Automation.Language.Parser]::ParseFile($assertPath,[ref]$t,[ref]$e)
 $helper=@($a.FindAll({param($x)$x -is [Management.Automation.Language.FunctionDefinitionAst] -and $x.Name -ceq 'Assert-Literal'},$false))
 if($e.Count -or $helper.Count -ne 1){throw 'Assercao ausente'}
@@ -70,7 +70,7 @@ $r=Resolve-PublicationSelectionProof @parameters
 Assert-Literal $r @{Kind='technical_v3';Field='selecao_tecnica';Proof=$literal};$n++
 $ps=[powershell]::Create()
 try{
- $setup='$ErrorActionPreference=''Stop'''+[Environment]::NewLine+[IO.File]::ReadAllText((Join-Path $repo 'selecao_tecnica.ps1'))
+ $setup='$ErrorActionPreference=''Stop'''+[Environment]::NewLine+[IO.File]::ReadAllText((Join-Path $repo 'src/selecao/selecao_tecnica.ps1'))
  $parameters=Bridge-Args (Copy-Proof)
  $null=$ps.AddScript($setup).AddStatement().AddCommand('Resolve-PublicationSelectionProof').AddParameters($parameters)
  try{$null=$ps.Invoke()}catch{if($ps.Streams.Error.Count -eq 0){throw}}
@@ -79,5 +79,5 @@ try{
 $n++
 $root=Join-Path $PSScriptRoot ('.runtime-ponte-busca-'+[guid]::NewGuid().ToString('N'))
 $null=New-Item -ItemType Directory -Path $root
-@{criteria=$n;module_sha256=(Get-FileHash (Join-Path $repo 'selecao_tecnica.ps1')).Hash;scope='ponte pura v3/v2/v1; nao CLI/publicacao'}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $root 'prova.json') -Encoding utf8
+@{criteria=$n;module_sha256=(Get-FileHash (Join-Path $repo 'src/selecao/selecao_tecnica.ps1')).Hash;scope='ponte pura v3/v2/v1; nao CLI/publicacao'}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $root 'prova.json') -Encoding utf8
 'BRIDGE_SEARCH_PASS criterios'+$n+'; '+$root

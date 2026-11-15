@@ -1,9 +1,9 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'consulta_busca.ps1')
-. (Join-Path $repo 'selecao_automatica.ps1')
-$p=Join-Path $repo 'selecao_busca.ps1'
+. (Join-Path $repo 'src/selecao/consulta_busca.ps1')
+. (Join-Path $repo 'src/selecao/selecao_automatica.ps1')
+$p=Join-Path $repo 'src/selecao/selecao_busca.ps1'
 . $p
 # Importa somente a assercao conhecida; nao executa a suite do construtor.
 $t=$null;$e=$null

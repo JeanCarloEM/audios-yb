@@ -2,9 +2,9 @@
 $ErrorActionPreference='Stop'
 # Harness de sentinelas: sem audio real, transporte ou publicacao.
 . (Join-Path $PSScriptRoot 'intencao_publicacao.tests.ps1')
-foreach($file in @('consulta_busca.ps1','selecao_automatica.ps1','selecao_busca.ps1','selecao_tecnica.ps1','execucao_unica.ps1')){. (Join-Path $repo $file)}
+foreach($file in @('src/selecao/consulta_busca.ps1','src/selecao/selecao_automatica.ps1','src/selecao/selecao_busca.ps1','src/selecao/selecao_tecnica.ps1','execucao_unica.ps1')){. (Join-Path $repo $file)}
 $fixture=Join-Path $PSScriptRoot 'selecao_busca_releitura.tests.ps1'
-if((Get-FileHash $fixture).Hash -cne '5796DA1850C2357B6722BDEAAA6B53D4990FF618E967F97300153AE722EFCD08'){throw 'Origem fixture alterada'}
+if((Get-FileHash $fixture).Hash -cne '0F72451C44CA040E9FA0B2EEF6C86D9A0D46AF10C7CA85DC170FC91198768D45'){throw 'Origem fixture alterada'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($fixture,[ref]$t,[ref]$e)
 foreach($name in @('id','url','literal')){
  $x=@($a.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq $name})

@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 $root=Split-Path $PSScriptRoot -Parent
-foreach($file in @('selecao_automatica.ps1','consulta_busca.ps1','src/selecao/selecao_forcada.ps1','src/selecao/prova_forcada.ps1')){. (Join-Path $root $file)}
+foreach($file in @('src/selecao/selecao_automatica.ps1','src/selecao/consulta_busca.ps1','src/selecao/selecao_forcada.ps1','src/selecao/prova_forcada.ps1')){. (Join-Path $root $file)}
 $script:checks=0
 function Assert($ok,$why){if(-not $ok){throw $why};$script:checks++}
 function Copy-Proof($p){ConvertFrom-Json (ConvertTo-Json $p -Depth 12 -Compress) -AsHashtable}

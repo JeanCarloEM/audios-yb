@@ -51,16 +51,16 @@ if ($null -ne $LarguraTrack -and ($LarguraTrack -lt 1 -or $LarguraTrack -gt 145)
 . (Join-Path $PSScriptRoot 'ambiente_portatil.ps1')
 $script:Layout = Get-ScriptLayout -ScriptPath $PSCommandPath
 $script:Root = $script:Layout.Root
-. (Join-Path $script:Root 'selecao_tecnica.ps1')
-. (Join-Path $script:Root 'selecao_automatica.ps1')
+. (Join-Path $script:Root 'src/selecao/selecao_tecnica.ps1')
+. (Join-Path $script:Root 'src/selecao/selecao_automatica.ps1')
 # force-search-integration-v1
 foreach ($forcedModule in @('src/selecao/selecao_forcada.ps1','src/selecao/prova_forcada.ps1')) {
  $forcedModulePath=Join-Path $script:Root $forcedModule
  if(Test-Path -LiteralPath $forcedModulePath -PathType Leaf){. $forcedModulePath}
  elseif($Force){throw ('Modulo de Force ausente: '+$forcedModule)}
 }
-. (Join-Path $script:Root 'consulta_busca.ps1')
-. (Join-Path $script:Root 'selecao_busca.ps1')
+. (Join-Path $script:Root 'src/selecao/consulta_busca.ps1')
+. (Join-Path $script:Root 'src/selecao/selecao_busca.ps1')
 . (Join-Path $script:Root 'codecs_permitidos.ps1')
 . (Join-Path $script:Root 'src/audio/vocais/preferencia_vocal.ps1')
 . (Join-Path $script:Root 'src/audio/vocais/decisao_vocal.ps1')

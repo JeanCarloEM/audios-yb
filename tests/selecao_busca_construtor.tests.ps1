@@ -1,9 +1,9 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-. (Join-Path $repo 'consulta_busca.ps1')
-. (Join-Path $repo 'selecao_automatica.ps1')
-$p=Join-Path $repo 'selecao_busca.ps1'
+. (Join-Path $repo 'src/selecao/consulta_busca.ps1')
+. (Join-Path $repo 'src/selecao/selecao_automatica.ps1')
+$p=Join-Path $repo 'src/selecao/selecao_busca.ps1'
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($p,[ref]$t,[ref]$e)
 if($e.Count -or $a.EndBlock.Statements.Count -ne 2 -or $a.EndBlock.Statements[0] -isnot [Management.Automation.Language.FunctionDefinitionAst] -or $a.EndBlock.Statements[1] -isnot [Management.Automation.Language.FunctionDefinitionAst] -or $a.EndBlock.Statements[0].Name -cne 'New-AutoSearchAudioSelectionProof' -or $a.EndBlock.Statements[1].Name -cne 'Resolve-AutoSearchAudioSelectionProof'){throw 'Modulo deve conter somente construtor e resolver puros'}
 . $p

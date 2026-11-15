@@ -19,7 +19,7 @@ if($V3Only){
 # Dependencia contratual do caller para Register-PublicationReference.
 . (Join-Path $repo 'referencia_publicacao.ps1')
 # Fixture literal independente ja aceita no teste do plano; nao executar essa suite.
-if((Get-FileHash (Join-Path $PSScriptRoot 'plano_selecao_busca.tests.ps1')).Hash -cne '63D3F0D4A0C975C75F67F21E777A5D9DBC51A4381756AD306C237C75E164C362'){throw 'Origem da fixture alterada'}
+if((Get-FileHash (Join-Path $PSScriptRoot 'plano_selecao_busca.tests.ps1')).Hash -cne '6E4F4826ABCE29E08737F771119CE48E7ED7FA87F436BB652007771CBCD91B2A'){throw 'Origem da fixture alterada'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'plano_selecao_busca.tests.ps1'),[ref]$t,[ref]$e)
 foreach($name in @('searchUrl','searchProof')){
  $x=@($a.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq $name})

@@ -1,7 +1,7 @@
 #requires -Version 7.0
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
-$p=Join-Path $repo 'consulta_busca.ps1'
+$p=Join-Path $repo 'src/selecao/consulta_busca.ps1'
 $t=$null;$e=$null;$ast=[Management.Automation.Language.Parser]::ParseFile($p,[ref]$t,[ref]$e)
 if($e.Count -or $ast.EndBlock.Statements.Count -ne 1 -or $ast.EndBlock.Statements[0] -isnot [Management.Automation.Language.FunctionDefinitionAst] -or $ast.EndBlock.Statements[0].Name -cne 'Get-CanonicalAudioSearchQuery'){throw 'Modulo deve definir somente uma funcao'}
 if(@($ast.FindAll({param($n)$n -is [Management.Automation.Language.CommandAst]},$true)).Count){throw 'Modulo puro nao deve executar comandos'}

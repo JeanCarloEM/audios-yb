@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
-. (Join-Path (Split-Path $PSScriptRoot -Parent) 'selecao_automatica.ps1')
+. (Join-Path (Split-Path $PSScriptRoot -Parent) 'src/selecao/selecao_automatica.ps1')
 . (Join-Path (Split-Path $PSScriptRoot -Parent) 'src/selecao/selecao_forcada.ps1')
 $script:checks=0
 function Assert($ok,$msg){if(-not $ok){throw $msg};$script:checks++}
