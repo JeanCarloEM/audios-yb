@@ -2,14 +2,15 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $repo=Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'suporte/distribuicao_fixture.ps1')
 $work=Join-Path $PSScriptRoot ('.runtime-integration-'+[guid]::NewGuid().ToString('N'))
 $case=Join-Path $work 'script com acento á'
 $foreign=Join-Path $work 'cwd externo'
 [void][IO.Directory]::CreateDirectory($case)
 [void][IO.Directory]::CreateDirectory($foreign)
-foreach($name in @('baixar_audios_ytdlp.ps1','src/infraestrutura/ambiente_portatil.ps1','src/ferramentas/ferramentas_portateis.ps1','src/aplicacao/execucao_unica.ps1','src/integridade/evidencias_fonte.ps1','src/aquisicao/autenticacao_ytdlp.ps1','src/publicacao/publicacao_pendente.ps1','src/publicacao/referencia_publicacao.ps1','yt-dlp.exe','ffmpeg.exe','ffprobe.exe')){
- [IO.File]::Copy((Join-Path $repo $name),(Join-Path $case $name))
-}
+$fixtureNode=(Get-Command node -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+Copy-ProductionFixture -RepositoryRoot $repo -Destination $case -IncludeMain -NodeExecutable $fixtureNode -GuardNetwork
+foreach($native in @('yt-dlp.exe','ffmpeg.exe','ffprobe.exe')){[IO.File]::Copy((Join-Path $repo $native),(Join-Path $case $native),$false)}
 $csv=Join-Path $case 'fonte canônica.csv'
 $url='https://www.youtube.com/watch?v=CSVsource01'
 [pscustomobject]@{Ordem='1';Artista='Fixture';Musica='Musica';Link_YouTube=$url;Tipo_link='Direto';Verificacao='Fixture';Observacoes='Sem rede'}|Export-Csv -LiteralPath $csv -NoTypeInformation -Encoding utf8BOM
@@ -85,15 +86,17 @@ if($run.code -ne 0){throw $run.err}
 $got=@($run.out|ConvertFrom-Json)
 if($got.Count -ne $values.Count){throw 'Perdeu argumentos'}
 for($i=0;$i -lt $values.Count;$i++){if($got[$i] -cne $values[$i]){throw ('Argumento alterado: '+$i)}}
-# Sem yt-dlp: inicializacao deve falhar antes de criar destino/estado.
+# Sem yt-dlp: validar escrita de destino, falhar no instalador simulado e nao iniciar estado do lote.
 $missing=Join-Path $work 'ferramenta ausente'
 [void][IO.Directory]::CreateDirectory($missing)
-foreach($name in @('baixar_audios_ytdlp.ps1','src/infraestrutura/ambiente_portatil.ps1','src/ferramentas/ferramentas_portateis.ps1','src/aplicacao/execucao_unica.ps1','src/integridade/evidencias_fonte.ps1','src/aquisicao/autenticacao_ytdlp.ps1','src/publicacao/publicacao_pendente.ps1','src/publicacao/referencia_publicacao.ps1')){
- [IO.File]::Copy((Join-Path $repo $name),(Join-Path $missing $name))
-}
+Copy-ProductionFixture -RepositoryRoot $repo -Destination $missing -IncludeMain -GuardNetwork
+# A ausencia da ferramenta deve falhar por instalador simulado, sem acessar a rede.
+$deniedInstaller='function Install-YtdlpDependency { throw "yt-dlp.exe indisponivel: NETWORK_FORBIDDEN_MISSING_TOOL_FIXTURE" }'
+[IO.File]::WriteAllText((Join-Path $missing 'src/ferramentas/ytdlp/instalacao_ytdlp.ps1'),$deniedInstaller)
 $failedLog=& $pwsh -NoProfile -File (Join-Path $missing 'baixar_audios_ytdlp.ps1') -SomenteAuditarExistentes -NaoInterativo 2>&1
 if($LASTEXITCODE -ne 2 -or ($failedLog|Out-String) -notmatch 'yt-dlp.exe'){throw 'Preflight nao diagnosticou dependencia ausente'}
-if(Test-Path -LiteralPath (Join-Path $missing 'destino')){throw 'Preflight ausente criou destino'}
+if(-not [IO.Directory]::Exists((Join-Path $missing 'destino/.controle'))){throw 'Startup nao verificou a escrita antes das dependencias'}
+if(Test-Path -LiteralPath (Join-Path $missing 'destino/.controle/estado.json')){throw 'Falha de ferramenta iniciou estado do lote'}
 # O processo negativo acima retornou 2 como exigido; nao propagar esse codigo como resultado do roteiro.
 $global:LASTEXITCODE=0
 Write-Output 'INTEGRACAO_PORTATIL_PASS: CSV automatico/URL canonica, dois cwd, processo argv real; sem rede/browser'

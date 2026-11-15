@@ -8,6 +8,7 @@ $ErrorActionPreference='Stop'
 Set-StrictMode -Version 1
 if(-not $IsLinux){throw 'Este roteiro exige Linux real; nao simular a plataforma'}
 $repo=Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'suporte/distribuicao_fixture.ps1')
 $receipt=Get-Content -LiteralPath $ToolsReceipt -Raw -Encoding UTF8|ConvertFrom-Json
 $expected=Get-Content -LiteralPath $ExpectedCsv -Raw -Encoding UTF8|ConvertFrom-Json
 $tools=@{Exe=$receipt.versions.'yt-dlp'.path;Ffmpeg=$receipt.versions.ffmpeg.path;Ffprobe=$receipt.versions.ffprobe.path}
@@ -69,7 +70,7 @@ function New-Case([string]$Name,[switch]$Mock,[switch]$Poison){
   return $dir
  }
  [void][IO.Directory]::CreateDirectory($dir)
- foreach($helper in @('src/infraestrutura/ambiente_portatil.ps1','src/ferramentas/ferramentas_portateis.ps1','src/aplicacao/execucao_unica.ps1','src/integridade/evidencias_fonte.ps1','src/aquisicao/autenticacao_ytdlp.ps1','src/publicacao/publicacao_pendente.ps1','src/publicacao/referencia_publicacao.ps1')){[IO.File]::Copy((Join-Path $repo $helper),(Join-Path $dir $helper))}
+ Copy-ProductionFixture -RepositoryRoot $repo -Destination $dir
  [IO.File]::WriteAllText((Join-Path $dir 'baixar_audios_ytdlp.ps1'),$(if($Mock){$mockSource}else{$source}),[Text.UTF8Encoding]::new($true))
  $files=@{ffmpeg=$tools.Ffmpeg;ffprobe=$tools.Ffprobe}
  if(-not $Poison){$files['yt-dlp_linux']=$tools.Exe}
