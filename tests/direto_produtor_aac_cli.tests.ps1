@@ -85,6 +85,10 @@ foreach($mode in $Modes){
  $case=Join-Path $work ($variant+'-'+$mode)
  [void][IO.Directory]::CreateDirectory($case)
  foreach($helper in @(Get-ChildItem -LiteralPath $repo -File -Filter '*.ps1'|Where-Object Name -cne 'baixar_audios_ytdlp.ps1')){[IO.File]::Copy($helper.FullName,(Join-Path $case $helper.Name),$false)}
+ # Preserva a hierarquia canonica dos auxiliares vocais na fixture isolada.
+ $vocalFixtureRoot=Join-Path $case 'src/audio/vocais'
+ [void][IO.Directory]::CreateDirectory($vocalFixtureRoot)
+ foreach($vocalHelper in @('preferencia_vocal.ps1','decisao_vocal.ps1')){[IO.File]::Copy((Join-Path $repo ('src/audio/vocais/'+$vocalHelper)),(Join-Path $vocalFixtureRoot $vocalHelper),$false)}
  $scriptPath=Join-Path $case 'baixar_audios_ytdlp.ps1'
  [IO.File]::WriteAllText($scriptPath,$testSource,(New-Object Text.UTF8Encoding -ArgumentList $true))
  $config=@{variant=$variant;repo=$repo;fixture=$fixture;hash=$hash;no_input=$true;unique=($mode -eq 'auto_sem_aprovacao');fixed=($mode -in @('direto_interativo','retomada_musical','formatos_case_sensitive'));fallback=($mode -eq 'formatos_case_sensitive');formatCalls=@();offline=$false;remotes=0;reads=0;downloads=0;log=(Join-Path $case 'contadores.json')}

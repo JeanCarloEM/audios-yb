@@ -5,7 +5,7 @@ $ErrorActionPreference='Stop'
 $fixtureScriptsRoot=$PSScriptRoot
 $repo=Split-Path -Parent $PSScriptRoot
 $baseline=Join-Path $PSScriptRoot 'cache_selecao_busca_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $baseline).Hash -cne '9275B3C00FA600E0E7F3D852F1EF4C4354259A548D734CC6065D55B225E41C6A'){throw 'Setup baseline alterado'}
+if((Get-FileHash -LiteralPath $baseline).Hash -cne '6D4DC951BA753F451B3B745BE87DBE39060EF4E1CEBA6AB77597A4FD1198EA72'){throw 'Setup baseline alterado'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($baseline,[ref]$t,[ref]$e)
 $stop=@($a.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq 'cliLog'})
 if($e.Count -or $stop.Count -ne 1){throw 'Checkpoint setup ambiguo'}

@@ -62,8 +62,8 @@ foreach ($forcedModule in @('src/selecao/selecao_forcada.ps1','src/selecao/prova
 . (Join-Path $script:Root 'consulta_busca.ps1')
 . (Join-Path $script:Root 'selecao_busca.ps1')
 . (Join-Path $script:Root 'codecs_permitidos.ps1')
-. (Join-Path $script:Root 'preferencia_vocal.ps1')
-. (Join-Path $script:Root 'decisao_vocal.ps1')
+. (Join-Path $script:Root 'src/audio/vocais/preferencia_vocal.ps1')
+. (Join-Path $script:Root 'src/audio/vocais/decisao_vocal.ps1')
 if ($ModeloNome -eq 'Musical') {
     . (Join-Path $script:Root 'nomeacao_editorial.ps1')
     . (Join-Path $script:Root 'mapeamento_nomeacao.ps1')

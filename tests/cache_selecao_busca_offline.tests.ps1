@@ -18,7 +18,7 @@ $statePath=Join-Path $case 'destino/.controle/estado.json';$csv=Join-Path $case 
 if(-not (Test-Path -LiteralPath $statePath)){throw 'Clone invalido'}
 # Recria somente script de transporte sobre main ATUAL; validadores/produto reais.
 $harness=Join-Path $PSScriptRoot 'direto_produtor_aac_cli.tests.ps1'
-if((Get-FileHash -LiteralPath $harness).Hash -cne '8B358288CF2E316AF1F3F332505830F2B1E5633B32F90DD28AB437FD43D42545'){throw 'Harness alterado'}
+if((Get-FileHash -LiteralPath $harness).Hash -cne '167E74F4F097095C26BDB6324ED2B4F4F052A04799C6E8A6DA8CEA61EBAC508F'){throw 'Harness alterado'}
 $t=$null;$e=$null;$a=[Management.Automation.Language.Parser]::ParseFile($harness,[ref]$t,[ref]$e)
 $assignment=@($a.EndBlock.Statements|Where-Object {$_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left -is [Management.Automation.Language.VariableExpressionAst] -and $_.Left.VariablePath.UserPath -ceq 'mocks'})
 if($e.Count -or $assignment.Count -ne 1){throw 'Transporte ambiguo'}
