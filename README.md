@@ -1,5 +1,7 @@
 ## Execucao atual: PowerShell 7+
 
+A reorganizacao estrutural foi validada em Windows/PowerShell 7; veja [resultados e limites atuais](docs/reorganizacao-validacao.md). Os relatos de ensaios anteriores abaixo preservam seu escopo historico: nao significam aprovacao integral da suite atual nem nova homologacao Linux/macOS.
+
 ~~~powershell
 pwsh -NoProfile -File ./baixar_audios_ytdlp.ps1
 ~~~
@@ -20,7 +22,7 @@ Distribua `src/ferramentas/node/` e as demais pastas de `src/`, preservando a hi
 
 O padrao nao consulta perfil, cookie ou executavel de navegador. Conteudo publico e tentado anonimamente. Sessao por navegador e opcional e explicita; arquivo Netscape valido permite autenticacao sem navegador instalado quando indispensavel. Nao ha garantia de acesso a conteudo privado, controles anti-bot ou bloqueios externos, nem autenticacao universal alem dos mecanismos suportados pelo servico.
 
-Validacao atual Windows/PS7: descoberta em dois diretorios, nomes com espacos/acentos, BOM, tres delimitadores e ambiguidade; argumentos especiais reais; ferramentas reais, PATH vazio, executavel ausente/incompativel; falta de yt-dlp nao cria destino; autenticacao simulada, 24 verificacoes de qualidade e fluxo positivo/negativo de execucao unica. Testes em tests/*.tests.ps1. O transporte dos testes automatizados do principal e simulado.
+Validacao Windows/PS7: descoberta em dois diretorios, nomes com espacos/acentos, BOM, tres delimitadores e ambiguidade; argumentos especiais reais; ferramentas reais, PATH vazio, executavel ausente/incompativel; autenticacao simulada, verificacoes de qualidade e execucao unica conforme os registros de cada revisao. No startup atual, a verificacao de escrita pode criar destino/.controle antes da resolucao das dependencias; a falha de yt-dlp encerra sem iniciar estado.json do lote. Testes em tests/*.tests.ps1. O transporte dos testes automatizados do principal e simulado.
 
 Teste real: NBnH864JUZw, URL da ordem 1 do CSV, baixado sem cookies/leitura de navegador/PATH, com Node.js pelo caminho descoberto. Recebeu 6.054.403 bytes WebM/Opus, 48 kHz, dois canais, 339,541 segundos; hash fisico e CSV intacto conferidos. Arquivo isolado em tests/.runtime-real-anonymous-b1d41a9962b2493faebdcb6c236f69d3/NBnH864JUZw.webm. Comprova transporte nesta maquina; nao certifica procedencia historica, publicacao M4A/MP3, qualidade auditada nem conclusao dos 372 itens.
 
@@ -41,7 +43,7 @@ Para aprovar automaticamente candidatos coerentes e prosseguir com seus download
 
 O script nao solicita caminho JSON. Sem -EvidenciasJson, descobre manifestos JSON adjacentes ao script e em destino/.controle, sem recursao e ignorando *.exemplo.json e JSON sem campos de evidencia. Valida esquema, documento local e hashes antes de aceitar cada manifesto. Duplicatas identicas sao reunidas; evidencias conflitantes para a mesma fonte sao excluidas. Ausencia ou rejeicao de evidencia preserva a fonte baixada, registra pendente_qualidade e continua o lote, sem inventar procedencia. -EvidenciasJson continua opcional para indicar um manifesto explicitamente; aprovacoes existentes podem usar -AprovacoesCsv.
 
-Mantenha `execucao_unica.ps1`, `evidencias_fonte.ps1` e os demais helpers distribuidos com o principal. Para `-Force` e reuso de suas provas, distribua tambem `src/selecao/selecao_forcada.ps1` e `src/selecao/prova_forcada.ps1`, preservando os diretorios. A descoberta de evidencias funciona em todos os modos; nenhum documento de origem e criado automaticamente. Evidencia tecnica ausente continua gerando pendencia de qualidade, inclusive com `-Force`.
+Mantenha `src/aplicacao/execucao_unica.ps1`, `src/integridade/evidencias_fonte.ps1` e os demais helpers na arvore `src/` distribuida com o principal. Para `-Force` e reuso de suas provas, inclua `src/selecao/selecao_forcada.ps1` e `src/selecao/prova_forcada.ps1`, preservando os diretorios. A descoberta de evidencias funciona em todos os modos; nenhum documento de origem e criado automaticamente. Evidencia tecnica ausente continua gerando pendencia de qualidade, inclusive com `-Force`.
 
 Mantenha yt-dlp.exe compativel junto do script; FFmpeg/ffprobe usam a descoberta nativa descrita acima. Node.js segue o preparo Windows ou a descoberta opcional Unix descritos acima. As ferramentas Windows versionadas sao yt-dlp 2026.10.26 e FFmpeg/ffprobe 9.0.2 (build Gyan, fornecedor indicado em https://ffmpeg.org/download.html). Seus hashes estao em `ferramentas.json`; `yt-dlp.exe` esta no Git convencional e `ffmpeg.exe`/`ffprobe.exe` no Git LFS, conforme `.gitattributes`.
 
@@ -95,7 +97,7 @@ Sem `-Force`, buscas ambiguas conservam a pendencia ou a escolha interativa; apr
 pwsh -NoProfile -File ./baixar_audios_ytdlp.ps1 -Marcador '  MINHA COLETÂNEA  '
 ~~~
 
-`-Marcador` e opcional e nao exige caminhos adicionais. Mantenha `editorial_audio.ps1` junto do principal para usar a opcao; o helper e carregado somente quando o valor nao e vazio. Sem marcador ou com apenas espacos, o fluxo anterior permanece. O CSV de entrada continua sendo a fonte canonica das URLs.
+`-Marcador` e opcional e nao exige caminhos adicionais do usuario. Distribua `src/audio/editorial/editorial_audio.ps1` e suas dependencias na arvore `src/`; o helper e carregado somente quando o valor nao e vazio. Sem marcador ou com apenas espacos, o fluxo anterior permanece. O CSV de entrada continua sendo a fonte canonica das URLs.
 
 Em novos MP3 admissiveis, o valor e normalizado em Unicode NFC, trim e capitalizacao invariante (`Minha coletânea`). FFmpeg copia o audio e os metadados para um candidato ID3v2.3 separado; ffprobe relê o campo adicional `format.tags.marcador_coletanea`. Antes de publicar, o script exige tags restantes preservadas, mesmo payload comprimido SHA-256, codec/duracao/canais/amostragem/bitrate medido compativeis e decodificacao integral. A auditoria guarda o hash da fonte e o hash dos bytes finais separadamente. Falha editorial preserva o audio admissivel e registra limitacao.
 
@@ -115,7 +117,7 @@ O teste tests/execucao_unica.tests.ps1 verifica o fluxo principal em copias isol
 
 ## Autenticacao do YouTube
 
-Mantenha autenticacao_ytdlp.ps1 junto dos outros helpers e do script principal. Para usar uma sessao escolhida explicitamente desde o inicio:
+Mantenha `src/aquisicao/autenticacao_ytdlp.ps1` na arvore `src/` distribuida com o principal. Para usar uma sessao escolhida explicitamente desde o inicio:
 
 ~~~powershell
 .\baixar_audios_ytdlp.ps1 -Csv .\coletanea_uber_instrumental_candidatas.csv -CookiesNavegador chrome
