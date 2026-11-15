@@ -1,6 +1,6 @@
 # Governanca global: auditoria causal, encaminhamento rastreavel e isolamento entre repositorios
 
-Destino solicitado: `JeanCarloEM/gpt-localworker`. Rascunho sanitizado; **nao publicado**. Somente registrar a demanda; nenhuma implementacao autorizada.
+Publicado em 2026-11-15: [JeanCarloEM/gpt-localworker#2](https://github.com/JeanCarloEM/gpt-localworker/issues/2). Texto sanitizado. Somente registrar a demanda; nenhuma implementacao autorizada.
 
 Especializar a rota global de falhas reiteradas Supervisor–Worker em qualquer consumidor, linguagem ou arquitetura:
 

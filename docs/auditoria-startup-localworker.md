@@ -39,14 +39,14 @@ Hashes da instalacao examinada, para rastreabilidade da auditoria:
 
 Resultados terminais e evidencias anteriores foram aproveitados; nao se repetiu `local_result`, inferencia local ou exploracao recuperavel nesta retomada. Nenhuma nova nota Q8S e atribuida a esta execucao direta do Supervisor.
 
-## Governanca e encaminhamento pendentes
+## Governanca e encaminhamento realizados
 
 Consultados o AGENTS de `JeanCarloEM/gpt-localworker` em main (blob `7c51a8f3c205a84006d62fb8e65f23508e33fbc3`), o AGENTS de `jcempro/agents.md` em dev (blob `d1eba0cc717920d8f193499ad94c1c58f8dd4f7d`) e os respectivos roteamentos pertinentes. `core.authority` §2.1 preserva a fronteira corrente; `upstream-sharing` §§2–4 exige encaminhamento sanitizado, rastreavel e autorizado. Cenario consultado: blob `bfe2b1223ab03bdcccf32249bb1fe6b798a56ca0`. Correspondencia Construtor/filhos e condicional e aditiva; nao e adocao automatica nem transferencia de autoridade. Abrir issue nao inicia FT nem autoriza sua implementacao.
 
 Busca previa por equivalentes retornou vazia; indice de recusas retornou 404, sem inferir aprovacao. GET posterior a publicacao interrompida confirmou lista vazia, evitando duplicacao.
 
-O usuario autorizou expressamente publicar as duas issues sanitizadas. Ainda assim, a revisao automatica rejeitou a publicacao tecnica alegando que a autorizacao vinha apenas de transcript nao confiavel; isso diverge da aprovacao direta recebida neste chat. A tentativa posterior da issue de governanca chegou ao GitHub e falhou com `403 Resource not accessible by integration`. Nenhuma issue tem criacao confirmada e nao ha URL a registrar. Nao se tentou contornar o bloqueio por outro transporte.
+O usuario autorizou expressamente publicar as duas issues sanitizadas. A revisao automatica inicialmente rejeitou a publicacao tecnica apesar da aprovacao direta no chat; a tentativa de governanca chegou ao GitHub e falhou com `403 Resource not accessible by integration`. Apos novo pedido expresso para tentar novamente, a lista de issues foi reconciliada (vazia) e ambas foram criadas pelo mesmo conector GitHub, com recibos contendo numero, URL, corpo e estado aberto. Nao houve contorno por outro transporte. O sucesso posterior nao comprova a causa do bloqueio anterior.
 
-Textos prontos: [issue tecnica](issue-tecnica-localworker.md) e [issue de governanca](issue-governanca-localworker.md). Proximo passo exclusivo de acesso: habilitar escrita de issues para a conexao no repositorio destino; depois reconciliar publicacoes existentes e publicar sem duplicar. Autorizacao do usuario ja existe; nao se pede novamente a mesma permissao de divulgacao.
+Publicacoes confirmadas em 2026-11-15: [issue tecnica #1](https://github.com/JeanCarloEM/gpt-localworker/issues/1) e [issue de governanca #2](https://github.com/JeanCarloEM/gpt-localworker/issues/2). Textos locais preservados: [tecnica](issue-tecnica-localworker.md) e [governanca](issue-governanca-localworker.md). Nenhuma implementacao externa foi iniciada.
 
-**Aceite cumulativo pendente:** startup e auditoria local atendidos no escopo acima; as duas publicacoes externas continuam bloqueadas. Nao se declara conclusao integral do pedido.
+**Aceite cumulativo:** startup e auditoria local atendidos no escopo acima; ambas as publicacoes externas confirmadas. Encerrado este pedido delimitado, sem declarar concluida a FT geral de audio/RCF ou resolvidos os problemas encaminhados nas issues.

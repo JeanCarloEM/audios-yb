@@ -1,6 +1,6 @@
 # Diagnostico de releituras sem implementacao e identidade efetiva ausente nos recibos
 
-Destino solicitado: `JeanCarloEM/gpt-localworker`. Rascunho sanitizado; **nao publicado**. Criar a issue nao autoriza implementar sua correcao.
+Publicado em 2026-11-15: [JeanCarloEM/gpt-localworker#1](https://github.com/JeanCarloEM/gpt-localworker/issues/1). Texto sanitizado. Criar a issue nao autoriza implementar sua correcao.
 
 **Observado/esperado:** microtarefas write em consumidor Windows/PowerShell, com alvos explicitos, expect_changes e teste exato, terminaram em releituras sem edicao. command_sequence escreveu e validou na mesma instalacao. A guarda de estagnacao encerrou o loop conforme implementado; nao se propoe desativa-la.
 
